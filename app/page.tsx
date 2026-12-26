@@ -211,12 +211,6 @@ const CHAT = [
   { from: "coach", text: "Or move some of it to lunch. You logged nothing before 2pm on both days, which is usually what makes dinner large." },
 ];
 
-const POSTS = [
-  { who: "Chidi A.", day: "Day 12", text: "Weighed in this morning, same as last week. Annoying, but I logged every day so at least I know why - three takeaways.", cheers: 14 },
-  { who: "Bola T.", day: "Day 31", text: "Made moin moin in a batch on Sunday and it carried me through four lunches. Logging took ten seconds each time.", cheers: 22 },
-  { who: "Femi O.", day: "Day 6", text: "First week done. Nothing dramatic to report - mostly surprised by how much the evening snacking added up.", cheers: 9 },
-];
-
 export default function Home() {
   return (
     <div style={{ background: C.bg, minHeight: "100vh", fontFamily: UI }}>
@@ -479,43 +473,10 @@ export default function Home() {
 
       <section id="circle" className="wrap" style={{ padding: "80px 24px", textAlign: "center" }}>
         <h2 style={{ fontSize: 34, color: C.ink, marginBottom: 12 }}>Real numbers. Real setbacks. No gym lighting.</h2>
-        <p style={{ fontSize: 17, color: C.mut, margin: "0 auto 36px", maxWidth: "56ch" }}>
+        <p style={{ fontSize: 17, color: C.mut, margin: "0 auto", maxWidth: "56ch" }}>
           A small feed of people doing the same thing, on the same food. You can cheer a post or reply
           to it. That is the whole feature.
         </p>
-        <div className="three" style={{ textAlign: "left" }}>
-          {POSTS.map((p) => (
-            <div key={p.who} style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 20, padding: 22 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-                <span
-                  style={{
-                    width: 34,
-                    height: 34,
-                    borderRadius: 99,
-                    background: C.deep,
-                    border: `1px solid ${C.line2}`,
-                    color: C.body,
-                    fontWeight: 700,
-                    fontSize: 13,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  {p.who.charAt(0)}
-                </span>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 14.5, fontWeight: 700, color: C.ink }}>{p.who}</div>
-                  <div style={{ fontFamily: NUM, fontSize: 12, color: C.mut }}>{p.day}</div>
-                </div>
-              </div>
-              <p style={{ fontSize: 15, color: C.body, margin: "0 0 14px" }}>{p.text}</p>
-              <div style={{ fontFamily: NUM, fontSize: 13, color: C.faint }}>
-                <span style={{ color: C.acc }}>+</span> {p.cheers}
-              </div>
-            </div>
-          ))}
-        </div>
       </section>
 
       <section className="wrap" style={{ padding: "0 24px 88px" }}>
