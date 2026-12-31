@@ -286,3 +286,10 @@ test("the light set-up page sets its own dark text", () => {
   // made everything typed here invisible.
   assert.match(read("app/onboarding/page.tsx"), /bg-\[#f6fbf8\] text-gray-900"/);
 });
+
+test("email confirmation explains itself and never locks people out", () => {
+  const login = read("app/api/auth/login/route.ts");
+  assert.ok(login.indexOf("await resetRateLimit(") < login.indexOf("if (isUnconfirmed("), "a right password must clear the counter before the confirmation gate");
+  assert.match(read("app/signup/page.tsx"), /<ResendConfirmation/);
+  assert.match(read("app/api/trial/confirm/route.ts"), /login\?link=expired/);
+});

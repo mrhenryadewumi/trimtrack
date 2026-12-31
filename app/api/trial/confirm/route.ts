@@ -20,20 +20,20 @@ export async function GET(req: NextRequest) {
   const strongToken = /^[0-9a-f]{64}\.[0-9a-z]+$/.test(token || "");
 
   if (!token || (!strongToken && !linkSession)) {
-    return NextResponse.redirect(`${appUrl}/?error=invalid`);
+    return NextResponse.redirect(`${appUrl}/login?link=used`);
   }
 
   // Tokens issued before the expiry format have no expiry part and still
   // validate, so unclicked emails already in inboxes keep working.
   if (isConfirmTokenExpired(token)) {
-    return NextResponse.redirect(`${appUrl}/?error=expired`);
+    return NextResponse.redirect(`${appUrl}/login?link=expired`);
   }
 
   let query = supabase.from("subscriptions").select("session_id").eq("confirm_token", token);
   if (linkSession) query = query.eq("session_id", linkSession);
   const { data } = await query.maybeSingle();
 
-  if (!data) return NextResponse.redirect(`${appUrl}/?error=invalid`);
+  if (!data) return NextResponse.redirect(`${appUrl}/login?link=used`);
 
   const sessionId = data.session_id;
 
@@ -44,7 +44,7 @@ export async function GET(req: NextRequest) {
     updated_at: new Date().toISOString(),
   }).eq("session_id", sessionId);
 
-  const response = NextResponse.redirect(`${appUrl}/dashboard?welcome=1`);
+  const response = NextResponse.redirect(`${appUrl}/onboarding?confirmed=1`);
   response.cookies.set("trimtrack_session", sessionId, {
     httpOnly: true,
     secure: true,

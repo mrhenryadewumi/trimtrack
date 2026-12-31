@@ -1,6 +1,7 @@
 "use client";
-import { useState, Suspense } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { useRouter } from "next/navigation";
+import ResendConfirmation from "@/components/ResendConfirmation";
 import AuthShell, { C, inputStyle, labelStyle, btnStyle } from "@/components/AuthShell";
 
 function LoginForm() {
@@ -9,8 +10,15 @@ function LoginForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [unconfirmed, setUnconfirmed] = useState<string | null>(null);
-  const [resendState, setResendState] = useState<"idle" | "sending" | "sent" | "fail">("idle");
+  const [linkNote, setLinkNote] = useState("");
   const router = useRouter();
+
+  // Where a confirmation link lands when it can't be used.
+  useEffect(() => {
+    const link = new URLSearchParams(window.location.search).get("link");
+    if (link === "expired") setLinkNote("That confirmation link has expired. Log in and we will offer to send you a new one.");
+    if (link === "used") setLinkNote("That confirmation link has already been used, or a newer one was sent. If your email is confirmed, just log in. If not, log in and we will offer to send a new one.");
+  }, []);
 
   const handleLogin = async () => {
     setError("");
@@ -44,23 +52,6 @@ function LoginForm() {
     }
   };
 
-  const handleResend = async () => {
-    if (!unconfirmed) return;
-    setResendState("sending");
-    try {
-      const res = await fetch("/api/trial/resend", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: unconfirmed }),
-      });
-      const data = await res.json();
-      if (data.ok) setResendState("sent");
-      else setResendState("fail");
-    } catch {
-      setResendState("fail");
-    }
-  };
-
   if (unconfirmed) {
     return (
       <AuthShell>
@@ -69,16 +60,7 @@ function LoginForm() {
           <p style={{ color: C.body, fontSize: 14, lineHeight: 1.6, marginBottom: 20 }}>
             We have an account for <strong style={{ color: C.acc }}>{unconfirmed}</strong>, but the confirmation link has not been clicked yet.
           </p>
-          {resendState === "sent" ? (
-            <p style={{ color: C.acc, fontSize: 14 }}>Sent. Check your inbox and spam folder.</p>
-          ) : (
-            <button onClick={handleResend} disabled={resendState === "sending"} style={btnStyle(resendState === "sending")}>
-              {resendState === "sending" ? "Sending..." : "Resend confirmation"}
-            </button>
-          )}
-          {resendState === "fail" && (
-            <p style={{ color: C.danger, fontSize: 13, marginTop: 12 }}>Could not send it just now. Try again in a minute.</p>
-          )}
+          <ResendConfirmation email={unconfirmed} />
           <button
             onClick={() => setUnconfirmed(null)}
             style={{ background: "none", border: "none", color: C.mut, marginTop: 20, cursor: "pointer", fontWeight: 600 }}
@@ -94,7 +76,10 @@ function LoginForm() {
     <AuthShell>
       <div style={{ background: C.card, borderRadius: 20, padding: 32, border: `1px solid ${C.line}` }}>
         <h2 style={{ fontSize: 22, fontWeight: 800, color: C.ink, marginBottom: 8 }}>Welcome back</h2>
-        <p style={{ color: C.mut, fontSize: 14, marginBottom: 28 }}>Log in to continue tracking your calories.</p>
+        <p style={{ color: C.mut, fontSize: 14, marginBottom: linkNote ? 16 : 28 }}>Log in to continue tracking your calories.</p>
+        {linkNote && (
+          <p role="status" style={{ background: C.input, border: `1px solid ${C.line}`, borderRadius: 12, padding: "12px 14px", color: C.body, fontSize: 14, lineHeight: 1.5, marginBottom: 22 }}>{linkNote}</p>
+        )}
         <div style={{ marginBottom: 16 }}>
           <label style={labelStyle}>Email address</label>
           <input

@@ -32,6 +32,7 @@ export default function OnboardingPage() {
   const [saving, setSaving] = useState(false)
   const [ready, setReady] = useState(false)
   const [error, setError] = useState("")
+  const [justConfirmed, setJustConfirmed] = useState(false)
   const [profile, setProfile] = useState<Partial<UserProfile>>({
     name: "",
     age: 28,
@@ -48,6 +49,7 @@ export default function OnboardingPage() {
 
   // Answers are saved to an account, so there has to be one first.
   useEffect(() => {
+    setJustConfirmed(new URLSearchParams(window.location.search).has("confirmed"))
     fetch("/api/profile", { credentials: "include" })
       .then(r => (r.ok ? r.json() : null))
       .then(data => {
@@ -143,6 +145,10 @@ export default function OnboardingPage() {
           </div>
           <span className="text-green-800 font-extrabold text-xl">TrimTrack</span>
         </a>
+
+        {justConfirmed && step === 0 && (
+          <p role="status" className="bg-green-700 text-white font-semibold rounded-2xl px-4 py-3 mb-6 text-center">Your email is confirmed.</p>
+        )}
 
         <div className="flex gap-2 mb-4">
           {STEPS.map((_, i) => (

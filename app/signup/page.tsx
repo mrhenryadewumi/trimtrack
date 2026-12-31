@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import ResendConfirmation from "@/components/ResendConfirmation";
 import HealthConsent from "@/components/HealthConsent";
 import { HEALTH_CONSENT_VERSION } from "@/lib/consent";
 import AuthShell, { C, inputStyle, labelStyle, btnStyle } from "@/components/AuthShell";
@@ -65,9 +66,15 @@ export default function SignupPage() {
             We sent a confirmation link to <strong style={{ color: C.acc }}>{email}</strong>
           </p>
           <p style={{ color: C.mut, fontSize: 14 }}>
-            Click the link to activate your account. Check spam if you do not see it.
+            Tap the link in the email to activate your account. It lasts 7 days. Check your spam folder if you do not see it.
           </p>
-          <a href="/login" style={{ display: "inline-block", marginTop: 24, color: C.acc, fontWeight: 600, textDecoration: "none" }}>
+          <div style={{ marginTop: 24 }}>
+            <ResendConfirmation email={email.trim().toLowerCase()} />
+          </div>
+          <button onClick={() => setSent(false)} style={{ background: "none", border: "none", color: C.body, textDecoration: "underline", cursor: "pointer", marginTop: 16, padding: "10px 12px" }}>
+            Wrong email address? Change it
+          </button>
+          <a href="/login" style={{ display: "block", marginTop: 12, color: C.acc, fontWeight: 600, textDecoration: "none" }}>
             Go to login
           </a>
         </div>

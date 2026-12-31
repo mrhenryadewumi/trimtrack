@@ -83,6 +83,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Right password, so this was not a guess. Cleared before the confirmation
+    // gate: people waiting for the email try several times and must not be
+    // locked out for it.
+    await resetRateLimit("login-email", email, LOGIN_WINDOW_MS);
+
     // Confirmation gate. Checked only after the password, so an attacker
     // cannot use it to discover which addresses have accounts.
     //
@@ -96,8 +101,6 @@ export async function POST(req: NextRequest) {
         { status: 403 }
       );
     }
-
-    await resetRateLimit("login-email", email, LOGIN_WINDOW_MS);
 
     const response = NextResponse.json({
       ok: true,
