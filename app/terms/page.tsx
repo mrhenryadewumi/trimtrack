@@ -50,7 +50,7 @@ export default function TermsPage() {
 
       <H2>Price</H2>
       <P>
-        TrimTrack is free while we test it with people. No card is taken. If a
+        TrimTrack is free. No card is taken. If a
         paid plan is ever introduced, we will tell you before it starts. Nobody
         is charged today.
       </P>

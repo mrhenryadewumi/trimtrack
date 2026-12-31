@@ -5,7 +5,7 @@ export const fetchCache = "force-no-store";
 
 export async function POST() {
   return NextResponse.json(
-    { error: "TrimTrack is free while we test. Payments are switched off." },
+    { error: "TrimTrack is free. Payments are switched off." },
     { status: 503 }
   );
 }

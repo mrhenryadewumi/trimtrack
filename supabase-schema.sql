@@ -16,7 +16,7 @@ create table if not exists subscriptions (
   confirm_token text,
   trial_started_at timestamptz,
   trial_ends_at timestamptz,
-  plan text default 'trial',
+  plan text default 'free',
   status text default 'pending',
   scan_count_today int default 0,
   scan_date date,
@@ -31,7 +31,7 @@ alter table subscriptions add column if not exists email_confirmed boolean defau
 alter table subscriptions add column if not exists confirm_token text;
 alter table subscriptions add column if not exists trial_started_at timestamptz;
 alter table subscriptions add column if not exists trial_ends_at timestamptz;
-alter table subscriptions add column if not exists plan text default 'trial';
+alter table subscriptions add column if not exists plan text default 'free';
 alter table subscriptions add column if not exists status text default 'pending';
 alter table subscriptions add column if not exists scan_count_today int default 0;
 alter table subscriptions add column if not exists scan_date date;
@@ -40,6 +40,9 @@ alter table subscriptions add column if not exists stripe_subscription_id text;
 alter table subscriptions add column if not exists name text;
 alter table subscriptions add column if not exists created_at timestamptz default now();
 alter table subscriptions add column if not exists updated_at timestamptz default now();
+
+alter table subscriptions add column if not exists health_consent_at timestamptz;
+alter table subscriptions add column if not exists health_consent_version text;
 
 create unique index if not exists subscriptions_email_lower_idx
   on subscriptions (lower(email));

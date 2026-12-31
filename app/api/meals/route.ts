@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { sessionExists } from "@/lib/requireSession";
 import { readSession } from "@/lib/session";
+import { resolveEntryDate } from "@/lib/entryDate";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -28,27 +29,6 @@ export async function GET(req: NextRequest) {
   } catch (err: any) {
     return (console.error(err), NextResponse.json({ error: "Server error" }, { status: 500 }));
   }
-}
-
-const BACKDATE_LIMIT_DAYS = 90;
-
-/**
- * Today when no date is given. A supplied date must be YYYY-MM-DD, not in the
- * future, and within the back-dating window. Returns null when invalid.
- */
-function resolveEntryDate(raw: unknown): string | null {
-  const today = new Date().toISOString().split("T")[0];
-  if (raw === undefined || raw === null || raw === "") return today;
-  if (typeof raw !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null;
-
-  const asked = Date.parse(`${raw}T00:00:00Z`);
-  if (!Number.isFinite(asked)) return null;
-
-  const todayMs = Date.parse(`${today}T00:00:00Z`);
-  if (asked > todayMs) return null;
-  if (todayMs - asked > BACKDATE_LIMIT_DAYS * 24 * 60 * 60 * 1000) return null;
-
-  return raw;
 }
 
 export async function POST(req: NextRequest) {

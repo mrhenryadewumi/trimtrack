@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { localDate } from "@/lib/localDate";
 
 const STARTERS = [
   "What should I eat for dinner?",
@@ -40,7 +41,7 @@ export default function CoachPage() {
       const res = await fetch("/api/coach", {
         method: "POST", credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: t, history: msgs }),
+        body: JSON.stringify({ date: localDate(), message: t, history: msgs }),
       });
       const data = await res.json();
       setMsgs(m => [...m, { role: "assistant", content: data.reply || data.error || "Sorry, I couldn't answer that right now." }]);

@@ -44,7 +44,7 @@ export async function GET(req: NextRequest) {
     updated_at: new Date().toISOString(),
   }).eq("session_id", sessionId);
 
-  const response = NextResponse.redirect(`${appUrl}/dashboard?trial=confirmed`);
+  const response = NextResponse.redirect(`${appUrl}/dashboard?welcome=1`);
   response.cookies.set("trimtrack_session", sessionId, {
     httpOnly: true,
     secure: true,

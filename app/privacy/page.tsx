@@ -67,6 +67,33 @@ export default function PrivacyPage() {
         coach give relevant advice, and let the community work. Nothing else.
       </P>
 
+      <H2>Our legal basis</H2>
+      <UL>
+        <LI>
+          <Strong>Running your account and food diary</Strong> — we need this
+          information to provide the service you signed up for (UK GDPR Article
+          6(1)(b), contract).
+        </LI>
+        <LI>
+          <Strong>Your health information</Strong> — your weight, height, goals,
+          meals, meal photos and coach messages. We use these only with your
+          explicit consent (Article 9(2)(a)), which we ask for when you sign up.
+        </LI>
+        <LI>
+          <Strong>Keeping TrimTrack secure</Strong> — for example, limiting
+          repeated login attempts. This is in our legitimate interests, and
+          yours (Article 6(1)(f)).
+        </LI>
+      </UL>
+      <P>
+        You can withdraw your consent at any time by deleting your account in{" "}
+        <Strong>Profile</Strong>, or by emailing{" "}
+        <A href="mailto:privacy@trimtrack.fit">privacy@trimtrack.fit</A>. We
+        cannot keep a food diary without this information, so withdrawing means
+        closing your account. It does not affect anything we did before you
+        withdrew.
+      </P>
+
       <H2>Who else sees it</H2>
       <UL>
         <LI>
@@ -96,13 +123,22 @@ export default function PrivacyPage() {
           <Strong>Resend</Strong> — sends confirmation and reminder emails.
         </LI>
         <LI>
-          <Strong>Stripe</Strong> — payments are switched off while we test.
+          <Strong>Stripe</Strong> — payments are switched off.
           We do not take cards.
         </LI>
       </UL>
       <P>
         We do not sell your data. We do not share it with advertisers. We will
         only hand it to authorities where the law compels us to.
+      </P>
+
+      <H2>Where your data goes</H2>
+      <P>
+        Our database is hosted in Switzerland. The companies that host the app,
+        send our emails and provide the AI are based in the United States, so
+        some of your information is handled there. When your information leaves
+        the UK, we rely on safeguards recognised by UK law. Email us if you would
+        like the details.
       </P>
 
       <H2>Health data</H2>
@@ -127,7 +163,9 @@ export default function PrivacyPage() {
       <H2>Your rights</H2>
       <P>
         Under UK GDPR you can ask for a copy of your data, ask us to correct it,
-        or ask us to erase it. Email{" "}
+        ask us to
+        erase it, ask us to limit how we use it, object to how we use it, or ask
+        for it in a format you can move elsewhere. Email{" "}
         <A href="mailto:privacy@trimtrack.fit">privacy@trimtrack.fit</A> and we
         will respond within 30 days. You can also complain to the Information
         Commissioner&apos;s Office at <A href="https://ico.org.uk">ico.org.uk</A>

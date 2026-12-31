@@ -243,7 +243,7 @@ export default function Home() {
             <a href="#circle" style={{ color: C.body, fontSize: 15, fontWeight: 600 }}>Circle</a>
           </div>
           <a
-            href="/trial"
+            href="/signup"
             style={{ background: C.acc, color: C.bg, fontWeight: 700, fontSize: 15, padding: "11px 18px", borderRadius: 99 }}
           >
             Create a free account
@@ -266,7 +266,7 @@ export default function Home() {
                 borderRadius: 99,
               }}
             >
-              Free while we test
+              Completely free
             </span>
 
             <h1 style={{ fontSize: 52, lineHeight: 1.05, color: C.ink, margin: "22px 0 18px" }}>
@@ -280,7 +280,7 @@ export default function Home() {
 
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
               <Link
-                href="/trial"
+                href="/signup"
                 style={{
                   background: C.acc,
                   color: C.bg,
@@ -310,7 +310,7 @@ export default function Home() {
             </div>
 
             <p style={{ fontSize: 14, color: C.mut, margin: "16px 0 0" }}>
-              Works in your phone&apos;s browser. No card. We will not charge you while we test.
+              Works in your phone&apos;s browser. No card needed.
             </p>
           </div>
 
@@ -491,11 +491,11 @@ export default function Home() {
         >
           <h2 style={{ fontSize: 38, color: C.ink, marginBottom: 12 }}>Start tonight. It takes one plate.</h2>
           <p style={{ fontSize: 17, color: C.body, margin: "0 auto 28px", maxWidth: "52ch" }}>
-            Free while we test. No card. Works in your phone&apos;s browser.
+            Completely free. No card. Works in your phone&apos;s browser.
           </p>
           <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
             <Link
-              href="/trial"
+              href="/signup"
               style={{ background: C.acc, color: C.bg, fontWeight: 700, fontSize: 16, padding: "15px 26px", borderRadius: 14 }}
             >
               Create a free account

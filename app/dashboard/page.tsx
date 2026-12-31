@@ -57,6 +57,7 @@ export default function Dashboard() {
       .then(r => r.json())
       .then(data => {
         if (!data?.name) { router.push("/login"); return; }
+        if (data.healthConsent === false) { router.replace("/consent"); return; }
         let later = false;
         try { later = sessionStorage.getItem("trimtrack_setup_later") === "1"; } catch {}
         if (data.onboarded === false && !later) { router.replace("/onboarding"); return; }

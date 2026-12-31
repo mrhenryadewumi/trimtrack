@@ -23,18 +23,18 @@ function must(cond, msg) {
 }
 
 const { body: home } = await grab("/");
-must(home.includes("Free while we test"), "homepage: Free while we test");
+must(home.includes("Completely free"), "homepage: Completely free");
 must(home.includes("Create a free account"), "homepage: Create a free account");
 must(!/£4\.99|Join the waitlist|Thirty days free|Free for 30 days/.test(home), "homepage: no prices or waitlist");
 
-const { body: trial } = await grab("/trial");
+const { body: trial } = await grab("/signup");
 must(trial.includes("Create a free account") || trial.includes("Your name"), "trial page loads");
-must(trial.toLowerCase().includes("free while we test"), "trial: free while we test");
+must(trial.includes("Completely free"), "sign-up: completely free");
 
-const signup = await grab("/signup");
+const signup = await grab("/trial");
 must(
-  signup.res.status === 307 || signup.res.status === 308 || signup.res.headers.get("location")?.includes("/trial"),
-  "signup redirects to trial (got " + signup.res.status + " " + signup.res.headers.get("location") + ")"
+  signup.res.status === 307 || signup.res.status === 308 || signup.res.headers.get("location")?.includes("/signup"),
+  "old trial link redirects to sign-up (got " + signup.res.status + " " + signup.res.headers.get("location") + ")"
 );
 
 const checkout = await fetch(BASE + "/api/stripe/checkout", {

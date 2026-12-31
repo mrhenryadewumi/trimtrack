@@ -1,11 +1,19 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function DeleteAccount() {
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
+  // Arriving from the consent page: open the form and bring it into view.
+  useEffect(() => {
+    if (window.location.hash === "#delete") setOpen(true);
+  }, []);
+  useEffect(() => {
+    if (open && window.location.hash === "#delete") document.getElementById("confirm-delete")?.scrollIntoView({ block: "center" });
+  }, [open]);
 
   const remove = async () => {
     setBusy(true);
@@ -24,7 +32,7 @@ export default function DeleteAccount() {
 
   if (!open) {
     return (
-      <div style={{ textAlign: "center", marginTop: "18px" }}>
+      <div id="delete" style={{ textAlign: "center", marginTop: "18px" }}>
         <button onClick={() => setOpen(true)} style={{ background: "none", border: "none", color: "#ff8a8a", fontSize: "14px", fontWeight: 600, cursor: "pointer", padding: "10px 16px" }}>Delete account</button>
       </div>
     );

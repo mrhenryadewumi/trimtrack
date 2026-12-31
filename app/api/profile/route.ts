@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { sessionExists } from "@/lib/requireSession";
 import { bodyProblem, MAX_DAILY_GOAL, minDailyGoal } from "@/lib/calorieSafety";
+import { HEALTH_CONSENT_VERSION } from "@/lib/consent";
 import { cleanName } from "@/lib/emailText";
 import { readSession } from "@/lib/session";
 
@@ -19,7 +20,7 @@ export async function GET(req: NextRequest) {
 
     const { data: sub } = await supabase
       .from("subscriptions")
-      .select("email, name, plan, status, trial_ends_at, session_id, email_confirmed")
+      .select("email, name, plan, status, trial_ends_at, session_id, email_confirmed, health_consent_version")
       .eq("session_id", sessionId)
       .single();
 
@@ -34,6 +35,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       // False until someone has entered their own numbers. The rest below are
       // placeholders in that case, not facts about them.
+      healthConsent: sub.health_consent_version === HEALTH_CONSENT_VERSION,
       onboarded: profile?.start_weight != null,
       name: profile?.name || sub.name || "there",
       username: profile?.username || null,

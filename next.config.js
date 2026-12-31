@@ -2,7 +2,14 @@
 const nextConfig = {
   async redirects() {
     return [
-      { source: '/signup', destination: '/trial', permanent: false },
+      // Old links and saved bookmarks.
+      { source: '/trial', destination: '/signup', permanent: false },
+      { source: '/upgrade', destination: '/dashboard', permanent: false },
+    ]
+  },
+  async rewrites() {
+    return [
+      { source: '/confirm', destination: '/api/trial/confirm' },
     ]
   },
   async headers() {

@@ -115,7 +115,7 @@ export async function POST(req: NextRequest) {
           <h2 style="color:#0f1f14;">Hi ${escapeHtml(cleanName(sub.name)) || "there"},</h2>
           <p style="color:#444;line-height:1.6;">Click below to confirm your email. This keeps your account recoverable if you ever forget your password.</p>
           <div style="text-align:center;margin:32px 0;">
-            <a href="${appUrl}/api/trial/confirm?token=${confirmToken}"
+            <a href="${appUrl}/confirm?token=${confirmToken}"
               style="background:#1a5c38;color:#b5f23d;padding:16px 32px;border-radius:12px;
               text-decoration:none;font-weight:700;font-size:16px;display:inline-block;">
               Confirm my email

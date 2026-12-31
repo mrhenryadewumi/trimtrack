@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import ShareSheet from "@/components/ShareSheet";
+import { localDate } from "@/lib/localDate";
 
 export default function StatementsPage() {
   const router = useRouter();
@@ -21,8 +22,8 @@ export default function StatementsPage() {
 
     const now = new Date();
     const firstOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-    setFrom(firstOfMonth.toISOString().split("T")[0]);
-    setTo(now.toISOString().split("T")[0]);
+    setFrom(localDate(firstOfMonth));
+    setTo(localDate(now));
   }, []);
 
   const generateStatement = async () => {
@@ -119,7 +120,7 @@ export default function StatementsPage() {
             </div>
             <div>
               <div style={{ fontSize: "10px", color: "rgba(255,255,255,0.5)", marginBottom: "2px" }}>Plan</div>
-              <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: "17px", fontWeight: 700, color: "#b5f23d", textTransform: "capitalize" }}>{profile?.plan || "Trial"}</div>
+              <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: "17px", fontWeight: 700, color: "#b5f23d", textTransform: "capitalize" }}>{profile?.plan || "Free"}</div>
             </div>
           </div>
         </div>
@@ -140,9 +141,9 @@ export default function StatementsPage() {
           </div>
           <div style={{ display: "flex", gap: "8px", marginBottom: "16px", flexWrap: "wrap" as const }}>
             {[
-              { label: "This month", fn: () => { const n = new Date(); setFrom(new Date(n.getFullYear(), n.getMonth(), 1).toISOString().split("T")[0]); setTo(n.toISOString().split("T")[0]); }},
-              { label: "Last 7 days", fn: () => { const n = new Date(); const w = new Date(n); w.setDate(w.getDate()-7); setFrom(w.toISOString().split("T")[0]); setTo(n.toISOString().split("T")[0]); }},
-              { label: "Last 30 days", fn: () => { const n = new Date(); const m = new Date(n); m.setDate(m.getDate()-30); setFrom(m.toISOString().split("T")[0]); setTo(n.toISOString().split("T")[0]); }},
+              { label: "This month", fn: () => { const n = new Date(); setFrom(localDate(new Date(n.getFullYear(), n.getMonth(), 1))); setTo(localDate(n)); }},
+              { label: "Last 7 days", fn: () => { const n = new Date(); const w = new Date(n); w.setDate(w.getDate()-7); setFrom(localDate(w)); setTo(localDate(n)); }},
+              { label: "Last 30 days", fn: () => { const n = new Date(); const m = new Date(n); m.setDate(m.getDate()-30); setFrom(localDate(m)); setTo(localDate(n)); }},
             ].map(q => (
               <button key={q.label} onClick={q.fn} style={{ padding: "8px 14px", borderRadius: "99px", border: "1px solid rgba(255,255,255,0.14)", background: "transparent", color: "#8a9a92", fontSize: "12px", fontWeight: 600, cursor: "pointer", minHeight: "36px" }}>{q.label}</button>
             ))}

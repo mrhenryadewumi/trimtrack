@@ -51,7 +51,8 @@ export default function OnboardingPage() {
     fetch("/api/profile", { credentials: "include" })
       .then(r => (r.ok ? r.json() : null))
       .then(data => {
-        if (!data) { router.replace("/trial"); return }
+        if (!data) { router.replace("/signup"); return }
+        if (data.healthConsent === false) { router.replace("/consent"); return }
         if (data.onboarded) { router.replace("/dashboard"); return }
         if (data.name && data.name !== "there") setProfile(p => ({ ...p, name: data.name }))
         setReady(true)

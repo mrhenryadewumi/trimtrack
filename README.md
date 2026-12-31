@@ -42,9 +42,9 @@ Fill `.env.local` with Supabase and Resend keys. Stripe keys are unused while pa
 
 ## v1 for testers
 
-- Web: create a free account at `/trial`. Login at `/login`. Free while we test. No card.
+- Web: create a free account at `/signup`. Login at `/login`. Completely free. No card.
 - Installed app: the PWA (`manifest.json` + `sw.js`) is what the Play Store wrapper loads. Camera scanning needs the site permission — do not block `camera=(self)` in middleware.
-- Native `/signup` deep links redirect to `/trial` so the mobile route and the website agree.
+- Old `/trial` links redirect to `/signup`.
 - Payments are switched off. Checkout will not take money.
 
 ## Tests

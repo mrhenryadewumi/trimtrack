@@ -40,14 +40,14 @@ test("JSX does not put a string-object where a child should be (the Vercel crash
   assert.deepEqual(hits, [], `invalid JSX object-children:\n${hits.join("\n")}`);
 });
 
-test("homepage and trial say free while we test, with no prices or waitlist", () => {
+test("homepage and sign-up say completely free, with no trial, prices or waitlist", () => {
   const home = read("app/page.tsx");
-  const trial = read("app/trial/page.tsx");
+  const trial = read("app/signup/page.tsx");
   for (const [label, src] of [
     ["homepage", home],
-    ["trial", trial],
+    ["sign-up", trial],
   ]) {
-    assert.match(src, /Free while we test/, `${label} must say it is free while we test`);
+    assert.match(src, /Completely free/, `${label} must say it is completely free`);
   }
   assert.match(home, /Create a free account/);
   const banned = [
@@ -60,6 +60,8 @@ test("homepage and trial say free while we test, with no prices or waitlist", ()
     /Free for 30 days/i,
     /30-day trial/i,
     /Get early access/i,
+    /Free while we test/i,
+    /\|\| "Trial"/,
   ];
   const scanned = sourceFiles().filter((f) => /\.(tsx|ts|js|jsx)$/.test(f));
   const hits = [];
@@ -80,10 +82,10 @@ test("payments stay off", () => {
   }
 });
 
-test("signup on the phone wrapper lands on the free account page", () => {
+test("old trial links land on the free sign-up page", () => {
   const cfg = read("next.config.js");
-  assert.match(cfg, /source:\s*['"]\/signup['"]/);
-  assert.match(cfg, /destination:\s*['"]\/trial['"]/);
+  assert.match(cfg, /source:\s*['"]\/trial['"]/);
+  assert.match(cfg, /destination:\s*['"]\/signup['"]/);
 });
 
 test("scan uses the real OpenAI URL, a tester-sized cap, and only counts working scans", () => {
@@ -160,7 +162,7 @@ test("West African dishes testers will photograph are in the catalog with calori
 test("required files for a v1 tester session exist", () => {
   for (const rel of [
     "app/page.tsx",
-    "app/trial/page.tsx",
+    "app/signup/page.tsx",
     "app/login/page.tsx",
     "app/dashboard/page.tsx",
     "app/api/scan/route.ts",
@@ -260,4 +262,21 @@ test("members can delete their account on the website, and names are safe in ema
   for (const t of ["blocked_members", "community_reports", "whatsapp_users"]) assert.match(del, new RegExp(t));
   for (const r of ["app/api/trial/route.ts", "app/api/trial/resend/route.ts"]) assert.match(read(r), /Hi \$\{escapeHtml\(/);
   assert.match(read("app/api/trial/route.ts"), /checkRateLimit\("signup-ip"/);
+});
+
+test("health data is only used after a clear, recorded yes", () => {
+  const trial = read("app/signup/page.tsx");
+  assert.match(trial, /<HealthConsent/);
+  assert.match(trial, /\[agreed, setAgreed\] = useState\(false\)/, "the box must start unticked");
+  assert.match(read("app/api/trial/route.ts"), /health_consent_at/);
+  assert.match(read("app/dashboard/page.tsx"), /healthConsent === false/);
+  const policy = read("app/privacy/page.tsx");
+  for (const re of [/Our legal basis/, /9\(2\)\(a\)/, /withdraw your consent/, /Where your data goes/]) assert.match(policy, re);
+});
+
+test("pages use the user's own calendar day, not UTC", () => {
+  for (const rel of ["lib/api-client.ts", "app/statements/page.tsx", "app/coach/page.tsx"]) {
+    assert.match(read(rel), /localDate\(/);
+    assert.doesNotMatch(read(rel), /toISOString\(\)\.split/);
+  }
 });

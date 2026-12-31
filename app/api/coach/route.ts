@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { resolveEntryDate } from "@/lib/entryDate";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -26,6 +27,8 @@ export async function POST(req: NextRequest) {
     const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
 
     const today = new Date().toISOString().split("T")[0];
+    // Which meals count as "today" follows the user's calendar, not the server's.
+    const mealDay = resolveEntryDate(body.date) ?? today;
     const [{ data: profile }, { data: sub }, { data: meals }] = await Promise.all([
       supabase.from("profiles").select("*").eq("session_id", sessionId).maybeSingle(),
       supabase
@@ -37,7 +40,7 @@ export async function POST(req: NextRequest) {
         .from("meal_entries")
         .select("food_name, kcal, protein, meal_type")
         .eq("session_id", sessionId)
-        .eq("date", today),
+        .eq("date", mealDay),
     ]);
 
     // An unresolvable session is not authenticated, whatever it claims.

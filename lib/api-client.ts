@@ -1,5 +1,7 @@
 // Client-side API helpers — called from dashboard and onboarding
 
+import { localDate } from '@/lib/localDate'
+
 // The httpOnly cookie identifies the user. The page never handles the session id.
 
 /** Older versions kept a copy of the session id where page scripts could read it. */
@@ -37,15 +39,13 @@ export async function saveMeal(meal: {
   const res = await fetch('/api/meals', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(meal),
+    body: JSON.stringify({ ...meal, date: localDate() }),
   })
   return res.json()
 }
 
 export async function fetchMeals(date?: string) {
-  const now = new Date()
-  const localDate = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0')
-  const dateStr = date || localDate
+  const dateStr = date || localDate()
   const res = await fetch(`/api/meals?date=${dateStr}`)
   return res.json()
 }
@@ -64,7 +64,7 @@ export async function saveWeight(weight: number) {
   const res = await fetch('/api/weights', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ weight }),
+    body: JSON.stringify({ weight, date: localDate() }),
   })
   return res.json()
 }

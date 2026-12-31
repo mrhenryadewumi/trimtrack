@@ -18,8 +18,8 @@ export default function LaunchBanner() {
       }}
     >
       The web app is live.{" "}
-      <a href="/trial" style={{ color: "#0a1310", textDecoration: "underline" }}>
-        Free while we test — create an account
+      <a href="/signup" style={{ color: "#0a1310", textDecoration: "underline" }}>
+        Completely free. Create an account
       </a>
       {" · "}
       <a href="/login" style={{ color: "#0a1310", textDecoration: "underline" }}>

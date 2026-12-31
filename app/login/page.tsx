@@ -134,7 +134,7 @@ function LoginForm() {
         </button>
         <p style={{ textAlign: "center", color: C.mut, fontSize: 13 }}>
           No account yet?{" "}
-          <a href="/trial" style={{ color: C.acc, fontWeight: 600, textDecoration: "none" }}>
+          <a href="/signup" style={{ color: C.acc, fontWeight: 600, textDecoration: "none" }}>
             Create a free account
           </a>
         </p>

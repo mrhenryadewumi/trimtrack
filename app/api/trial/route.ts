@@ -7,6 +7,7 @@ import bcrypt from "bcryptjs";
 import { createConfirmToken } from "@/lib/confirmToken";
 import { createSessionId } from "@/lib/sessionId";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
+import { HEALTH_CONSENT_VERSION } from "@/lib/consent";
 import { cleanName, escapeHtml } from "@/lib/emailText";
 
 // Mobile networks put many people behind one address, so this is generous.
@@ -21,7 +22,7 @@ const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KE
 
 export async function POST(req: NextRequest) {
   try {
-    const { name: rawName, email: rawEmail, password } = await req.json();
+    const { name: rawName, email: rawEmail, password, healthConsentVersion } = await req.json();
     const name = cleanName(rawName);
 
     if (!rawEmail) return NextResponse.json({ ok: false, error: "Email is required" }, { status: 400 });
@@ -58,7 +59,11 @@ export async function POST(req: NextRequest) {
       password_hash: passwordHash,
       email_confirmed: !resend,
       confirm_token: confirmToken,
-      trial_started_at: new Date().toISOString(),
+      // Older app builds don't ask. Those accounts stay empty here and are
+      // asked the next time they open the website.
+      ...(healthConsentVersion === HEALTH_CONSENT_VERSION
+        ? { health_consent_at: new Date().toISOString(), health_consent_version: HEALTH_CONSENT_VERSION }
+        : {}),
       plan: "free",
       status: resend ? "pending" : "active",
       updated_at: new Date().toISOString(),
@@ -89,16 +94,16 @@ export async function POST(req: NextRequest) {
             <p style="color:#a8d5b5;margin:8px 0 0;">Confirm your account</p>
           </div>
           <h2 style="color:#0f1f14;">Hi ${escapeHtml(name) || "there"},</h2>
-          <p style="color:#444;line-height:1.6;">Click below to confirm your email and start using TrimTrack. It is free while we test.</p>
+          <p style="color:#444;line-height:1.6;">Click below to confirm your email and start using TrimTrack. It is completely free.</p>
           <div style="text-align:center;margin:32px 0;">
-            <a href="${appUrl}/api/trial/confirm?token=${confirmToken}"
+            <a href="${appUrl}/confirm?token=${confirmToken}"
               style="background:#1a5c38;color:#b5f23d;padding:16px 32px;border-radius:12px;
               text-decoration:none;font-weight:700;font-size:16px;display:inline-block;">
               Confirm my account
             </a>
           </div>
           <p style="color:#888;font-size:13px;text-align:center;">
-            Free while we test. No credit card.
+            Completely free. No card needed.
           </p>
         </div>
       `,

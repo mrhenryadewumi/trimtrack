@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { sessionExists } from "@/lib/requireSession";
 import { readSession } from "@/lib/session";
+import { resolveEntryDate } from "@/lib/entryDate";
 
 // Service-role, like every other route here. This used to build an anon
 // client, so writes to weight_log went through row-level security and were
@@ -12,24 +13,6 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.SUPABASE_SERVICE_ROLE_KEY!
 )
-
-const BACKDATE_LIMIT_DAYS = 90
-
-/** Today when absent; otherwise a valid, non-future date within the window. */
-function resolveEntryDate(raw: unknown): string | null {
-  const today = new Date().toISOString().split('T')[0]
-  if (raw === undefined || raw === null || raw === '') return today
-  if (typeof raw !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null
-
-  const asked = Date.parse(`${raw}T00:00:00Z`)
-  if (!Number.isFinite(asked)) return null
-
-  const todayMs = Date.parse(`${today}T00:00:00Z`)
-  if (asked > todayMs) return null
-  if (todayMs - asked > BACKDATE_LIMIT_DAYS * 24 * 60 * 60 * 1000) return null
-
-  return raw
-}
 
 export async function GET(req: NextRequest) {
   try {
