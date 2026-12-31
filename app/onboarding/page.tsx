@@ -131,7 +131,7 @@ export default function OnboardingPage() {
   if (!ready) return <div className="min-h-screen flex items-center justify-center bg-[#f6fbf8] text-green-800 font-semibold">Loading...</div>
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-4 py-12 bg-[#f6fbf8]">
+    <div className="min-h-screen flex flex-col items-center justify-center px-4 py-12 bg-[#f6fbf8] text-gray-900">
       <div className="w-full max-w-lg">
 
         <a href="/" className="flex items-center gap-2 mb-10 justify-center" style={{textDecoration:"none"}}>

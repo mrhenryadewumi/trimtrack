@@ -174,7 +174,7 @@ export default function FoodSearch({ activeMeal, onAdd }: FoodSearchProps) {
               <div className="text-xs text-[#5f7269] truncate">
                 {food.brand && <span className="text-[#8a9a92]">{food.brand} · </span>}
                 {food.protein}g P · {food.carbs}g C · {food.fat}g F
-                {food.serving && <span className="text-[#3f4a45]"> · {food.serving}</span>}
+                {food.serving && <span className="text-[#8a9a92]"> · {food.serving}</span>}
               </div>
             </div>
             <div className="flex-shrink-0 text-right">

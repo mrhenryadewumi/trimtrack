@@ -280,3 +280,9 @@ test("pages use the user's own calendar day, not UTC", () => {
     assert.doesNotMatch(read(rel), /toISOString\(\)\.split/);
   }
 });
+
+test("the light set-up page sets its own dark text", () => {
+  // The site-wide text colour is white. Inputs and buttons inherit it, which
+  // made everything typed here invisible.
+  assert.match(read("app/onboarding/page.tsx"), /bg-\[#f6fbf8\] text-gray-900"/);
+});
