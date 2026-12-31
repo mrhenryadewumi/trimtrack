@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import FoodSearch from "@/components/FoodSearch";
 import PhotoScanner from "@/components/PhotoScanner";
+import ShareSheet from "@/components/ShareSheet";
 import { fetchMeals, saveMeal, deleteMeal } from "@/lib/api-client";
 import { getGreeting, getCalorieStatus, getStatusMessage } from "@/lib/calculations";
 
@@ -18,6 +19,7 @@ export default function Dashboard() {
   const [today, setToday] = useState("");
   const [motivation, setMotivation] = useState("");
   const [showScanner, setShowScanner] = useState(false);
+  const [showShare, setShowShare] = useState(false);
   const [darkMode, setDarkMode] = useState(true);
 
   const mealsArray = Array.isArray(meals) ? meals : [];
@@ -183,7 +185,10 @@ export default function Dashboard() {
 
         {mealsArray.length > 0 && (
           <div style={{ marginBottom: "14px" }}>
-            <div style={{ fontSize: "11px", color: faint, fontWeight: 800, letterSpacing: "0.12em", margin: "0 2px 7px" }}>TODAY'S MEALS</div>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", margin: "0 2px 7px" }}>
+              <div style={{ fontSize: "11px", color: faint, fontWeight: 800, letterSpacing: "0.12em" }}>TODAY'S MEALS</div>
+              <button onClick={() => setShowShare(true)} style={{ padding: "8px 16px", borderRadius: "99px", background: accBg, border: `1px solid ${accLine}`, color: acc, fontSize: "13px", fontWeight: 800, cursor: "pointer", minHeight: "40px" }}>Share my day</button>
+            </div>
             <div style={{ display: "flex", flexDirection: "column" as const, gap: "7px" }}>
               {mealsArray.map((meal, i) => (
                 <div key={i} style={{ background: card, borderRadius: "15px", padding: "9px 14px", display: "flex", alignItems: "center", gap: "12px", border: `1px solid ${line}` }}>
@@ -211,8 +216,17 @@ export default function Dashboard() {
         <a href="/profile" style={{ display: "flex", flexDirection: "column" as const, alignItems: "center", gap: "3px", textDecoration: "none", color: faint, fontWeight: 600, fontSize: "11px", padding: "6px 10px" }}>Profile</a>
       </nav>
 
+      {showShare && (
+        <ShareSheet
+          username={profile?.username}
+          card={{ kind: "day", eaten, goal, protein, carbs, fat, mealNames: mealsArray.map(m => m.food_name) }}
+          onClose={() => setShowShare(false)}
+        />
+      )}
+
       {showScanner && (
         <PhotoScanner
+          username={profile?.username}
           autoOpen
           mealType={activeMeal}
           onAdd={(food: any) => { addFood(food); setShowScanner(false); }}

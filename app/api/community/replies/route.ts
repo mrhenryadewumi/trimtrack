@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { checkRateLimit } from "@/lib/rateLimit";
+import { publicName } from "@/lib/username";
 
 const REPLY_WINDOW_MS = 60 * 60 * 1000;
 const REPLY_LIMIT = 10;
@@ -70,12 +71,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Too many replies. Try again later." }, { status: 429 });
     }
 
-    const { data: prof } = await supabase.from("profiles").select("name").eq("session_id", sessionId).maybeSingle();
-    let author_name = prof?.name;
-    if (!author_name) {
-      const { data: sub } = await supabase.from("subscriptions").select("name").eq("session_id", sessionId).maybeSingle();
-      author_name = sub?.name || "Member";
-    }
+    const author_name = await publicName(supabase, sessionId);
 
     const { data, error } = await supabase
       .from("community_replies")

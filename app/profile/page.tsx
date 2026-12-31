@@ -2,6 +2,8 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import PushButton from "@/components/PushButton";
+import UsernameField from "@/components/UsernameField";
+import { InviteButton } from "@/components/ShareSheet";
 
 const COUNTRIES = [
   "Nigeria", "Ghana", "Kenya", "South Africa", "Ethiopia", "Tanzania", "Uganda",
@@ -105,6 +107,7 @@ export default function ProfilePage() {
             <label style={lbl}>Name</label>
             <input type="text" value={profile.name || ""} onChange={e => update("name", e.target.value)} style={inp} />
           </div>
+          <UsernameField value={profile.username} onSaved={(u) => update("username", u)} />
           <div style={{ marginBottom: "16px" }}>
             <label style={lbl}>Age</label>
             <input type="number" value={profile.age || ""} onChange={e => update("age", parseInt(e.target.value))} min={16} max={80} style={inp} />
@@ -170,6 +173,8 @@ export default function ProfilePage() {
         <button onClick={handleSave} disabled={saving} style={{ width: "100%", padding: "16px", background: saved ? "#8dc42a" : "#b5f23d", color: "#0a1310", border: "none", borderRadius: "99px", fontSize: "15px", fontWeight: 800, cursor: saving ? "not-allowed" : "pointer", marginBottom: "12px", boxShadow: "0 10px 26px -8px rgba(181,242,61,0.45)", opacity: saving ? 0.7 : 1, transition: "background 0.2s" }}>
           {saved ? "Saved!" : saving ? "Saving..." : "Save changes"}
         </button>
+
+        <InviteButton />
 
         <div style={{ textAlign: "center", paddingTop: "14px", borderTop: `1px solid ${LINE}` }}>
           <button onClick={handleLogout} style={{ color: MUT, background: "none", border: `1px solid ${LINE3}`, borderRadius: "99px", padding: "10px 22px", fontSize: "13px", cursor: "pointer", fontWeight: 600 }}>Log out</button>

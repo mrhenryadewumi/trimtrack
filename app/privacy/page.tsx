@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="30 August 2026" current="/privacy">
+    <LegalPage title="Privacy Policy" updated="31 December 2026" current="/privacy">
       <P>
         TrimTrack is operated by <Strong>Rainclean Solutions Limited</Strong>,
         trading as Tapin Studio, a company registered in England and Wales,
@@ -26,7 +26,8 @@ export default function PrivacyPage() {
       <H2>What we collect</H2>
       <P>
         <Strong>Account</Strong> — your email address and a password. Passwords
-        are stored hashed; we never see them.
+        are stored hashed; we never see them. You can also choose a username,
+        which other TrimTrack users see instead of your name.
       </P>
       <P>
         <Strong>What you log</Strong> — meals, calories and macros, your weight

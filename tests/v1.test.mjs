@@ -170,3 +170,23 @@ test("required files for a v1 tester session exist", () => {
     assert.ok(read(rel).length > 20, `${rel} is empty`);
   }
 });
+
+test("days, meals and statements can be shared, and the link has a preview picture", () => {
+  for (const rel of ["app/dashboard/page.tsx", "components/PhotoScanner.tsx", "app/statements/page.tsx"]) {
+    assert.match(read(rel), /<ShareSheet/, `${rel} has no share option`);
+  }
+  assert.match(read("app/layout.tsx"), /\/og\.png/);
+  assert.ok(statSync(join(ROOT, "public/og.png")).size > 1000, "link preview picture is missing");
+});
+
+test("share cards are drawn on the device, never uploaded", () => {
+  const src = read("lib/shareCard.ts") + read("components/ShareSheet.tsx");
+  assert.doesNotMatch(src, /fetch\(|XMLHttpRequest|sendBeacon/);
+});
+
+test("Community shows the username, and only one place decides the public name", () => {
+  for (const rel of ["app/api/community/route.ts", "app/api/community/replies/route.ts"]) {
+    assert.match(read(rel), /author_name = await publicName\(/, `${rel} must use publicName`);
+  }
+  assert.match(read("sql/2026-12-31-usernames.sql"), /unique index[\s\S]*username/);
+});

@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import ShareSheet from "@/components/ShareSheet";
 
 export default function StatementsPage() {
   const router = useRouter();
@@ -10,6 +11,7 @@ export default function StatementsPage() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [profile, setProfile] = useState<any>(null);
+  const [showShare, setShowShare] = useState(false);
 
   useEffect(() => {
     fetch("/api/profile", { credentials: "include" })
@@ -212,6 +214,9 @@ export default function StatementsPage() {
                 ))}
               </div>
 
+              <button onClick={() => setShowShare(true)} style={{ width: "100%", padding: "14px", marginBottom: "10px", background: "#b5f23d", color: "#0a1310", border: "none", borderRadius: "99px", fontSize: "14px", fontWeight: 800, cursor: "pointer" }}>
+                Share my progress
+              </button>
               <button onClick={exportStatement} style={{ width: "100%", padding: "14px", background: "transparent", color: "#b5f23d", border: "1.5px solid rgba(181,242,61,0.4)", borderRadius: "99px", fontSize: "14px", fontWeight: 800, cursor: "pointer" }}>
                 Download Statement (.txt)
               </button>
@@ -219,6 +224,14 @@ export default function StatementsPage() {
           )
         )}
       </div>
+
+      {showShare && statements.length > 0 && (
+        <ShareSheet
+          username={profile?.username}
+          card={{ kind: "period", from: statements.reduce((a, s) => (s.date < a ? s.date : a), statements[0].date), to: statements.reduce((a, s) => (s.date > a ? s.date : a), statements[0].date), days: statements.length, withinGoal: onTrackDays, avgKcal }}
+          onClose={() => setShowShare(false)}
+        />
+      )}
 
       <nav style={{ position: "fixed" as const, bottom: 0, left: 0, right: 0, height: "72px", background: "rgba(10,19,16,0.92)", backdropFilter: "blur(20px)", borderTop: "1px solid rgba(255,255,255,0.05)", display: "flex", justifyContent: "space-around", alignItems: "center", padding: "0 8px" }}>
         <a href="/dashboard" style={{ color: "#5f7269", fontWeight: 600, fontSize: "11px", textDecoration: "none", padding: "6px 10px" }}>Home</a>

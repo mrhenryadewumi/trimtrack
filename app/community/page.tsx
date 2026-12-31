@@ -10,7 +10,7 @@ const KINDS = [
   { key: "question", label: "Q&A", badge: "❓ Question", color: "#ff8a5e", bg: "rgba(255,138,94,0.14)" },
 ];
 const AVATAR_BGS = ["#3a4a2b", "#2b4a3a", "#4a3a2b", "#2b3a4a", "#42304a"];
-const initials = (n: string) => (n || "M").split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
+const initials = (n: string) => (n || "M").replace(/^@/, "").split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
 const avatarBg = (n: string) => AVATAR_BGS[(n || "M").split("").reduce((s, c) => s + c.charCodeAt(0), 0) % AVATAR_BGS.length];
 const timeAgo = (iso: string) => {
   const s = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);

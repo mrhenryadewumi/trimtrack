@@ -3,6 +3,7 @@ import './globals.css'
 import LaunchBanner from '@/components/LaunchBanner'
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://www.trimtrack.fit'),
   title: 'TrimTrack - The calorie tracker that understands your food',
   description: 'AI-powered calorie tracking built for Nigerian and African food. Scan your meal, get instant calories, and lose weight eating food you love. Free while we test.',
   keywords: ['calorie tracker', 'African food', 'Nigerian food', 'weight loss app', 'AI food scanner', 'jollof rice calories', 'egusi calories', 'Nigerian diet'],
@@ -18,11 +19,13 @@ export const metadata: Metadata = {
     type: 'website',
     url: 'https://www.trimtrack.fit',
     siteName: 'TrimTrack',
+    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'TrimTrack, the calorie tracker that understands your food' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'TrimTrack - The calorie tracker that understands your food',
     description: 'AI-powered calorie tracking built for Nigerian and African food. Free while we test.',
+    images: ['/og.png'],
   },
   robots: {
     index: true,

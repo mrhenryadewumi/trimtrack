@@ -1,6 +1,7 @@
 'use client'
 import { useState, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import ShareSheet from '@/components/ShareSheet'
 
 interface ScanResult {
   identified: boolean
@@ -22,14 +23,16 @@ interface PhotoScannerProps {
   mealType: string
   autoOpen?: boolean
   onClose?: () => void
+  username?: string | null
 }
 
-export default function PhotoScanner({ onAdd, mealType, autoOpen = false, onClose }: PhotoScannerProps) {
+export default function PhotoScanner({ onAdd, mealType, autoOpen = false, onClose, username }: PhotoScannerProps) {
   const [open, setOpen] = useState(autoOpen)
   const [scanning, setScanning] = useState(false)
   const [result, setResult] = useState<ScanResult | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
   const [error, setError] = useState('')
+  const [sharing, setSharing] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
   const cameraRef = useRef<HTMLInputElement>(null)
 
@@ -254,6 +257,12 @@ export default function PhotoScanner({ onAdd, mealType, autoOpen = false, onClos
                             </button>
                           )}
                         </div>
+                        {!result.estimate && !!result.kcal && (
+                          <button onClick={() => setSharing(true)}
+                            className="w-full mt-3 py-3 border border-[#b5f23d]/40 rounded-full text-sm font-bold text-[#b5f23d]">
+                            Share this meal
+                          </button>
+                        )}
                       </>
                     ) : (
                       <div className="text-center py-4">
@@ -271,6 +280,22 @@ export default function PhotoScanner({ onAdd, mealType, autoOpen = false, onClos
           </div>
         )}
       </AnimatePresence>
+
+      {sharing && result?.meal_name && (
+        <ShareSheet
+          username={username}
+          card={{
+            kind: 'meal',
+            name: result.meal_name,
+            kcal: result.kcal || 0,
+            protein: result.protein || 0,
+            carbs: result.carbs || 0,
+            fat: result.fat || 0,
+            photo: preview,
+          }}
+          onClose={() => setSharing(false)}
+        />
+      )}
     </>
   )
 }

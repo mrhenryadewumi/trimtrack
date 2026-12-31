@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { checkRateLimit } from "@/lib/rateLimit";
+import { publicName } from "@/lib/username";
 
 const POST_WINDOW_MS = 60 * 60 * 1000;
 const POST_LIMIT = 10;
@@ -11,13 +12,6 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.SUPABASE_SERVICE_ROLE_KEY!
 );
-
-async function resolveName(sessionId: string): Promise<string> {
-  const { data: prof } = await supabase.from("profiles").select("name").eq("session_id", sessionId).maybeSingle();
-  if (prof?.name) return prof.name;
-  const { data: sub } = await supabase.from("subscriptions").select("name").eq("session_id", sessionId).maybeSingle();
-  return sub?.name || "Member";
-}
 
 export async function GET(req: NextRequest) {
   try {
@@ -89,7 +83,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Too many posts. Try again later." }, { status: 429 });
     }
 
-    const author_name = await resolveName(sessionId);
+    const author_name = await publicName(supabase, sessionId);
     const { data, error } = await supabase
       .from("community_posts")
       .insert({ session_id: sessionId, author_name, kind, body: text, meta: body.meta || {} })

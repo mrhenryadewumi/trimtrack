@@ -83,7 +83,13 @@ alter table profiles add column if not exists reminders boolean default true;
 alter table profiles add column if not exists daily_calorie_goal int;
 alter table profiles add column if not exists updated_at timestamptz default now();
 
+alter table profiles add column if not exists username text;
+alter table profiles drop constraint if exists profiles_username_format;
+alter table profiles add constraint profiles_username_format
+  check (username is null or username ~ '^[a-z0-9_]{3,20}$');
+
 create unique index if not exists profiles_session_id_idx on profiles (session_id);
+create unique index if not exists profiles_username_idx on profiles (username);
 
 -- Meals
 create table if not exists meal_entries (

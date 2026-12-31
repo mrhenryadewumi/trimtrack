@@ -30,6 +30,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({
       name: profile?.name || sub.name || "there",
+      username: profile?.username || null,
       email: sub.email,
       plan: sub.plan,
       status: sub.status,
