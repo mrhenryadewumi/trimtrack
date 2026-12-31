@@ -261,3 +261,9 @@ test("members can delete their account on the website, and names are safe in ema
   for (const r of ["app/api/trial/route.ts", "app/api/trial/resend/route.ts"]) assert.match(read(r), /Hi \$\{escapeHtml\(/);
   assert.match(read("app/api/trial/route.ts"), /checkRateLimit\("signup-ip"/);
 });
+
+test("the light set-up page sets its own dark text", () => {
+  // The site-wide text colour is white. Inputs and buttons inherit it, which
+  // made everything typed here invisible.
+  assert.match(read("app/onboarding/page.tsx"), /bg-\[#f6fbf8\] text-gray-900"/);
+});
