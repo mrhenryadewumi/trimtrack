@@ -1,6 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
 import { NextRequest, NextResponse } from "next/server";
+import { readSession } from "@/lib/session";
 
 /**
  * Scan quota lookup.
@@ -26,10 +28,7 @@ const supabase = createClient(
 const FREE_SCANS_PER_DAY = 50;
 
 async function resolve(req: NextRequest, bodySession?: string) {
-  const sessionId =
-    req.cookies.get("trimtrack_session")?.value ||
-    bodySession ||
-    req.nextUrl.searchParams.get("sessionId");
+  const sessionId = req.cookies.get("trimtrack_session")?.value || bodySession || readSession(req);
 
   if (!sessionId) return null;
 

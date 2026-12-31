@@ -1,7 +1,9 @@
 export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { sessionExists } from "@/lib/requireSession";
+import { readSession } from "@/lib/session";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -10,9 +12,7 @@ const supabase = createClient(
 
 export async function GET(req: NextRequest) {
   try {
-    const cookieSession = req.cookies.get("trimtrack_session")?.value;
-    const querySession = req.nextUrl.searchParams.get("session_id");
-    const sessionId = cookieSession || querySession;
+    const sessionId = readSession(req);
     const date = req.nextUrl.searchParams.get("date") || new Date().toISOString().split("T")[0];
 
     if (!sessionId) return NextResponse.json({ error: "Missing session" }, { status: 400 });

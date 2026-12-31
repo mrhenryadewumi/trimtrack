@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import FoodSearch from "@/components/FoodSearch";
 import PhotoScanner from "@/components/PhotoScanner";
 import ShareSheet from "@/components/ShareSheet";
-import { fetchMeals, saveMeal, deleteMeal } from "@/lib/api-client";
+import { clearStoredSession, fetchMeals, saveMeal, deleteMeal } from "@/lib/api-client";
 import { getGreeting, getCalorieStatus, getStatusMessage } from "@/lib/calculations";
 
 type Meal = { id?: string; food_name: string; kcal: number; protein: number; carbs: number; fat: number; meal_type: string };
@@ -52,6 +52,7 @@ export default function Dashboard() {
   const navBg = dk ? "rgba(10,19,16,0.92)" : "rgba(255,255,255,0.93)";
 
   useEffect(() => {
+    clearStoredSession();
     fetch("/api/profile", { credentials: "include" })
       .then(r => r.json())
       .then(data => { if (data?.name) setProfile(data); else router.push("/login"); })

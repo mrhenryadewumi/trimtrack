@@ -1,7 +1,9 @@
 export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { sessionExists } from "@/lib/requireSession";
+import { readSession } from "@/lib/session";
 
 // Service-role, like every other route here. This used to build an anon
 // client, so writes to weight_log went through row-level security and were
@@ -31,8 +33,7 @@ function resolveEntryDate(raw: unknown): string | null {
 
 export async function GET(req: NextRequest) {
   try {
-    const { searchParams } = new URL(req.url)
-    const sessionId = req.cookies.get('trimtrack_session')?.value || searchParams.get('session_id')
+    const sessionId = readSession(req)
     if (!sessionId) return NextResponse.json({ error: 'session_id required' }, { status: 400 })
 
     const { data, error } = await supabase

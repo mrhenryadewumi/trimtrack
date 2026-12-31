@@ -1,7 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { getSessionId } from "@/lib/api-client";
 
 const KINDS = [
   { key: "journey", label: "Journeys", badge: "Journey", color: "#b5f23d", bg: "rgba(181,242,61,0.12)" },
@@ -34,10 +33,8 @@ export default function CommunityPage() {
   const [replies, setReplies] = useState<Record<string, any[]>>({});
   const [replyDraft, setReplyDraft] = useState("");
 
-  const sid = typeof window !== "undefined" ? getSessionId() : "";
-
   const loadFeed = async () => {
-    const res = await fetch(`/api/community?session_id=${sid}`, { credentials: "include" });
+    const res = await fetch("/api/community", { credentials: "include" });
     if (res.status === 401) { router.push("/login"); return; }
     const data = await res.json();
     setPosts(data.posts || []);
@@ -56,7 +53,7 @@ export default function CommunityPage() {
     await fetch("/api/community/cheer", {
       method: "POST", credentials: "include",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ session_id: sid, post_id: p.id }),
+      body: JSON.stringify({ post_id: p.id }),
     });
   };
 
@@ -75,7 +72,7 @@ export default function CommunityPage() {
     const res = await fetch("/api/community/replies", {
       method: "POST", credentials: "include",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ session_id: sid, post_id: p.id, body: text }),
+      body: JSON.stringify({ post_id: p.id, body: text }),
     });
     const data = await res.json();
     if (data.ok) {
@@ -91,7 +88,7 @@ export default function CommunityPage() {
     const res = await fetch("/api/community", {
       method: "POST", credentials: "include",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ session_id: sid, kind: draftKind, body: text }),
+      body: JSON.stringify({ kind: draftKind, body: text }),
     });
     const data = await res.json();
     setPosting(false);
@@ -150,7 +147,7 @@ export default function CommunityPage() {
                     <div style={{ fontSize: "11px", color: "#5f7269" }}>{timeAgo(p.created_at)}</div>
                   </div>
                   {p.mine && (
-                    <button onClick={async () => { await fetch("/api/community", { method: "DELETE", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session_id: sid, id: p.id }) }); setPosts(ps => ps.filter(x => x.id !== p.id)); }}
+                    <button onClick={async () => { await fetch("/api/community", { method: "DELETE", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: p.id }) }); setPosts(ps => ps.filter(x => x.id !== p.id)); }}
                       style={{ background: "transparent", border: "none", color: "#5f7269", fontSize: "15px", cursor: "pointer", minHeight: "auto", padding: "4px 6px" }}>×</button>
                   )}
                 </div>

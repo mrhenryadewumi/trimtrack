@@ -1,29 +1,27 @@
 // Client-side API helpers — called from dashboard and onboarding
 
-export function getSessionId(): string {
-  if (typeof window === 'undefined') return ''
-  let id = localStorage.getItem('trimtrack_session_id')
-  if (!id) {
-    id = crypto.randomUUID()
-    localStorage.setItem('trimtrack_session_id', id)
-  }
-  return id
+// The httpOnly cookie identifies the user. The page never handles the session id.
+
+/** Older versions kept a copy of the session id where page scripts could read it. */
+export function clearStoredSession() {
+  try {
+    localStorage.removeItem('sessionId')
+    localStorage.removeItem('trimtrack_session_id')
+  } catch {}
 }
 
 // ── PROFILE ──────────────────────────────────────────────────
 export async function saveProfile(profile: Record<string, unknown>) {
-  const session_id = getSessionId()
   const res = await fetch('/api/profile', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ session_id, ...profile }),
+    body: JSON.stringify(profile),
   })
   return res.json()
 }
 
 export async function fetchProfile() {
-  const session_id = getSessionId()
-  const res = await fetch(`/api/profile?session_id=${session_id}`)
+  const res = await fetch('/api/profile')
   return res.json()
 }
 
@@ -36,21 +34,19 @@ export async function saveMeal(meal: {
   carbs: number
   fat: number
 }) {
-  const session_id = getSessionId()
   const res = await fetch('/api/meals', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ session_id, ...meal }),
+    body: JSON.stringify(meal),
   })
   return res.json()
 }
 
 export async function fetchMeals(date?: string) {
-  const session_id = getSessionId()
   const now = new Date()
   const localDate = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0')
   const dateStr = date || localDate
-  const res = await fetch(`/api/meals?session_id=${session_id}&date=${dateStr}`)
+  const res = await fetch(`/api/meals?date=${dateStr}`)
   return res.json()
 }
 
@@ -65,18 +61,16 @@ export async function deleteMeal(id: string) {
 
 // ── WEIGHTS ───────────────────────────────────────────────────
 export async function saveWeight(weight: number) {
-  const session_id = getSessionId()
   const res = await fetch('/api/weights', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ session_id, weight }),
+    body: JSON.stringify({ weight }),
   })
   return res.json()
 }
 
 export async function fetchWeights() {
-  const session_id = getSessionId()
-  const res = await fetch(`/api/weights?session_id=${session_id}`)
+  const res = await fetch('/api/weights')
   return res.json()
 }
 

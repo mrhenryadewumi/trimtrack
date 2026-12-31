@@ -36,9 +36,11 @@ export default function PrivacyPage() {
       </P>
       <P>
         <Strong>Photos of meals</Strong> — only when you use the scan feature.
-        The photo is sent to our AI provider to identify the food, then
-        discarded. We do not keep your meal photos, and they are not used to
-        train any model.
+        The photo is sent to Anthropic to identify the food. If Anthropic cannot
+        process it, it is sent to OpenAI instead. We do not keep your meal
+        photos. These providers may hold them for up to 30 days, or longer if
+        they must for safety or legal reasons. They do not use them to train
+        their models.
       </P>
       <P>
         <Strong>What you post</Strong> — anything you write in Circle, including
@@ -76,7 +78,19 @@ export default function PrivacyPage() {
         </LI>
         <LI>
           <Strong>Anthropic</Strong> — processes meal photos and coach messages.
-          They do not train on this data.
+          For the coach, this includes your name, today&apos;s meals, your
+          weight and your goals. They do not train on this data.
+        </LI>
+        <LI>
+          <Strong>OpenAI</Strong> — processes a meal photo only when Anthropic
+          cannot. They do not train on this data.
+        </LI>
+        <LI>
+          <Strong>Open Food Facts</Strong> and{" "}
+          <Strong>USDA FoodData Central</Strong> — public food databases. They
+          receive the food names or barcodes we look up, not your account
+          details. Some searches go straight from your device to Open Food
+          Facts, so they can see your IP address.
         </LI>
         <LI>
           <Strong>Resend</Strong> — sends confirmation and reminder emails.

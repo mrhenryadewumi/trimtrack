@@ -1,6 +1,8 @@
 export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { readSession } from "@/lib/session";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -9,8 +11,7 @@ const supabase = createClient(
 
 export async function GET(req: NextRequest) {
   try {
-    const cookieSession = req.cookies.get("trimtrack_session")?.value;
-    const sessionId = cookieSession || req.nextUrl.searchParams.get("session_id");
+    const sessionId = readSession(req);
     const from = req.nextUrl.searchParams.get("from");
     const to = req.nextUrl.searchParams.get("to");
 

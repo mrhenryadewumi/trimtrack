@@ -1,8 +1,10 @@
 export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { checkRateLimit } from "@/lib/rateLimit";
 import { publicName } from "@/lib/username";
+import { readSession } from "@/lib/session";
 
 const POST_WINDOW_MS = 60 * 60 * 1000;
 const POST_LIMIT = 10;
@@ -15,7 +17,7 @@ const supabase = createClient(
 
 export async function GET(req: NextRequest) {
   try {
-    const sessionId = req.cookies.get("trimtrack_session")?.value || req.nextUrl.searchParams.get("session_id");
+    const sessionId = readSession(req);
     if (!sessionId) return NextResponse.json({ error: "Missing session" }, { status: 401 });
 
     // Who this member has blocked. Their posts never enter the feed.
@@ -90,7 +92,8 @@ export async function POST(req: NextRequest) {
       .select()
       .single();
     if (error) throw error;
-    return NextResponse.json({ ok: true, post: data });
+    const { session_id: _private, ...post } = data;
+    return NextResponse.json({ ok: true, post });
   } catch (err: any) {
     return (console.error(err), NextResponse.json({ error: "Server error" }, { status: 500 }));
   }

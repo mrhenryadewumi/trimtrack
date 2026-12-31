@@ -82,7 +82,7 @@ export default function OnboardingPage() {
       await fetch("/api/profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ session_id: localStorage.getItem("trimtrack_session_id") || crypto.randomUUID(), ...finalProfile }),
+        body: JSON.stringify(finalProfile),
       })
     } catch (e) { console.error(e) }
     setSaving(false)

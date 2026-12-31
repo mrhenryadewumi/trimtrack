@@ -1,9 +1,11 @@
 export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { checkRateLimit } from "@/lib/rateLimit";
 import { sessionExists } from "@/lib/requireSession";
 import { cleanUsername, publicName, usernameIdeas, usernameProblem } from "@/lib/username";
+import { readSession } from "@/lib/session";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -21,7 +23,7 @@ async function freeIdeas(seed: string): Promise<string[]> {
 /** GET: a few free usernames based on the member's first name. */
 export async function GET(req: NextRequest) {
   try {
-    const sid = req.cookies.get("trimtrack_session")?.value;
+    const sid = readSession(req);
     if (!sid || !(await sessionExists(supabase, sid))) {
       return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
     }

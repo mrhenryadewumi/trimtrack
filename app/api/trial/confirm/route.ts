@@ -1,4 +1,5 @@
 export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { isConfirmTokenExpired } from "@/lib/confirmToken";
@@ -10,10 +11,15 @@ const supabase = createClient(
 
 export async function GET(req: NextRequest) {
   const token = req.nextUrl.searchParams.get("token");
-  const sessionId = req.nextUrl.searchParams.get("sessionId");
+  // Links no longer carry the session id. Emails sent before that change do.
+  const linkSession = req.nextUrl.searchParams.get("sessionId");
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://www.trimtrack.fit";
 
-  if (!token || !sessionId) {
+  // Only tokens from the current generator are unguessable enough to stand
+  // alone. Older ones still need the session id that came with them.
+  const strongToken = /^[0-9a-f]{64}\.[0-9a-z]+$/.test(token || "");
+
+  if (!token || (!strongToken && !linkSession)) {
     return NextResponse.redirect(`${appUrl}/?error=invalid`);
   }
 
@@ -23,14 +29,13 @@ export async function GET(req: NextRequest) {
     return NextResponse.redirect(`${appUrl}/?error=expired`);
   }
 
-  const { data } = await supabase
-    .from("subscriptions")
-    .select("*")
-    .eq("confirm_token", token)
-    .eq("session_id", sessionId)
-    .single();
+  let query = supabase.from("subscriptions").select("session_id").eq("confirm_token", token);
+  if (linkSession) query = query.eq("session_id", linkSession);
+  const { data } = await query.maybeSingle();
 
   if (!data) return NextResponse.redirect(`${appUrl}/?error=invalid`);
+
+  const sessionId = data.session_id;
 
   await supabase.from("subscriptions").update({
     email_confirmed: true,

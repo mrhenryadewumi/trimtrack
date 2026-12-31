@@ -1,7 +1,6 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { getSessionId } from "@/lib/api-client";
 
 const STARTERS = [
   "What should I eat for dinner?",
@@ -17,7 +16,6 @@ export default function CoachPage() {
   const [draft, setDraft] = useState("");
   const [thinking, setThinking] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const sid = typeof window !== "undefined" ? getSessionId() : "";
 
   useEffect(() => {
     fetch("/api/profile", { credentials: "include" })
@@ -42,7 +40,7 @@ export default function CoachPage() {
       const res = await fetch("/api/coach", {
         method: "POST", credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ session_id: sid, message: t, history: msgs }),
+        body: JSON.stringify({ message: t, history: msgs }),
       });
       const data = await res.json();
       setMsgs(m => [...m, { role: "assistant", content: data.reply || data.error || "Sorry, I couldn't answer that right now." }]);

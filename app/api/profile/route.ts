@@ -1,6 +1,8 @@
 export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { readSession } from "@/lib/session";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -9,9 +11,7 @@ const supabase = createClient(
 
 export async function GET(req: NextRequest) {
   try {
-    const cookieSession = req.cookies.get("trimtrack_session")?.value;
-    const querySession = req.nextUrl.searchParams.get("session_id");
-    const sessionId = cookieSession || querySession;
+    const sessionId = readSession(req);
     if (!sessionId) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
 
     const { data: sub } = await supabase
@@ -35,7 +35,6 @@ export async function GET(req: NextRequest) {
       plan: sub.plan,
       status: sub.status,
       trial_ends_at: sub.trial_ends_at,
-      session_id: sessionId,
       // Older rows predate the column; only an explicit false is unconfirmed.
       emailConfirmed: sub.email_confirmed !== false,
       dailyCalorieGoal: profile?.daily_calorie_goal || 1500,
@@ -59,7 +58,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const sid = body.session_id || req.cookies.get("trimtrack_session")?.value;
+    const sid = req.cookies.get("trimtrack_session")?.value || body.session_id;
     if (!sid) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
 
     // Body measurements were previously written through unchecked, which let

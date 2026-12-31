@@ -1,8 +1,10 @@
 export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { checkRateLimit } from "@/lib/rateLimit";
 import { publicName } from "@/lib/username";
+import { readSession } from "@/lib/session";
 
 const REPLY_WINDOW_MS = 60 * 60 * 1000;
 const REPLY_LIMIT = 10;
@@ -18,9 +20,7 @@ export async function GET(req: NextRequest) {
     const postId = req.nextUrl.searchParams.get("post_id");
     if (!postId) return NextResponse.json({ error: "Missing post_id" }, { status: 400 });
 
-    const sessionId =
-      req.cookies.get("trimtrack_session")?.value ||
-      req.nextUrl.searchParams.get("session_id");
+    const sessionId = readSession(req);
 
     const { data, error } = await supabase
       .from("community_replies")
@@ -79,7 +79,8 @@ export async function POST(req: NextRequest) {
       .select()
       .single();
     if (error) throw error;
-    return NextResponse.json({ ok: true, reply: data });
+    const { session_id: _private, ...reply } = data;
+    return NextResponse.json({ ok: true, reply });
   } catch (err: any) {
     return (console.error(err), NextResponse.json({ error: "Server error" }, { status: 500 }));
   }

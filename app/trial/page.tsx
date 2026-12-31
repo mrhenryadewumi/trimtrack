@@ -11,11 +11,6 @@ export default function TrialPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    let sid = localStorage.getItem("sessionId");
-    if (!sid) {
-      sid = crypto.randomUUID();
-      localStorage.setItem("sessionId", sid);
-    }
     const profile = localStorage.getItem("trimtrack_profile");
     if (profile) {
       try {

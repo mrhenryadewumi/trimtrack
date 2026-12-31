@@ -190,3 +190,33 @@ test("Community shows the username, and only one place decides the public name",
   }
   assert.match(read("sql/2026-12-31-usernames.sql"), /unique index[\s\S]*username/);
 });
+
+test("the session id never goes into a web address, an email link or page storage", () => {
+  const hits = [];
+  for (const file of sourceFiles()) {
+    if (!/\.(tsx?|jsx?)$/.test(file)) continue;
+    const text = readFileSync(file, "utf8");
+    if (/[?&]session_?id=\$\{/i.test(text) || /setItem\(["'](sessionId|trimtrack_session_id)/.test(text)) {
+      hits.push(file.replace(ROOT, ""));
+    }
+  }
+  assert.deepEqual(hits, []);
+});
+
+test("the privacy policy names every AI company the scanner uses", () => {
+  const scan = read("app/api/scan/route.ts");
+  const policy = read("app/privacy/page.tsx");
+  if (/api\.anthropic\.com/.test(scan)) assert.match(policy, /<Strong>Anthropic<\/Strong>/);
+  if (/api\.openai\.com/.test(scan)) assert.match(policy, /<Strong>OpenAI<\/Strong>/);
+});
+
+test("API routes never reuse a remembered database answer", () => {
+  // Next 14 caches fetch GETs, Supabase reads included, even in force-dynamic
+  // routes. That let a used confirmation link sign someone in again.
+  const missing = walk(join(ROOT, "app/api"))
+    .filter((f) => f.endsWith("route.ts"))
+    .filter((f) => /createClient|@\/lib\//.test(readFileSync(f, "utf8")))
+    .filter((f) => !/fetchCache = "force-no-store"/.test(readFileSync(f, "utf8")))
+    .map((f) => f.replace(ROOT, ""));
+  assert.deepEqual(missing, []);
+});
