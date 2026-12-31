@@ -55,7 +55,13 @@ export default function Dashboard() {
     clearStoredSession();
     fetch("/api/profile", { credentials: "include" })
       .then(r => r.json())
-      .then(data => { if (data?.name) setProfile(data); else router.push("/login"); })
+      .then(data => {
+        if (!data?.name) { router.push("/login"); return; }
+        let later = false;
+        try { later = sessionStorage.getItem("trimtrack_setup_later") === "1"; } catch {}
+        if (data.onboarded === false && !later) { router.replace("/onboarding"); return; }
+        setProfile(data);
+      })
       .catch(() => router.push("/login"));
 
     const now = new Date();

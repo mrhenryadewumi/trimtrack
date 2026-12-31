@@ -118,7 +118,8 @@ export default function PrivacyPage() {
       <P>
         Until you delete it. Individual entries can be deleted any time in the
         app. Delete your whole account from{" "}
-        <Strong>You → Delete account</Strong> — that permanently removes your
+        <Strong>Profile → Delete account</Strong> (<Strong>You</Strong> in the
+        phone app) — that permanently removes your
         meals, weight history, goals, posts and coach messages. We cannot recover
         them afterwards.
       </P>

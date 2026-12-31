@@ -1,4 +1,5 @@
 import type { UserProfile, Activity, CalorieStatus, DailyPlan, ExerciseItem } from '@/types'
+import { bmi, minDailyGoal } from '@/lib/calorieSafety'
 
 // ── CALORIE MATHS ──────────────────────────────────────────────
 export function calcBMR(profile: UserProfile): number {
@@ -23,7 +24,7 @@ export function calcDailyGoal(profile: UserProfile): number {
   const tdee = calcTDEE(profile)
   const diff = profile.startWeight - profile.goalWeight
   const deficit = diff > 20 ? 700 : 500
-  return Math.max(1200, tdee - deficit)
+  return Math.max(minDailyGoal(profile.gender), tdee - deficit)
 }
 
 export function calcWeeksToGoal(profile: UserProfile): number {
@@ -32,8 +33,7 @@ export function calcWeeksToGoal(profile: UserProfile): number {
 }
 
 export function calcBMI(profile: UserProfile): number {
-  const heightM = profile.startWeight / 100
-  return Math.round((profile.startWeight / (heightM * heightM)) * 10) / 10
+  return Math.round(bmi(profile.startWeight, profile.height) * 10) / 10
 }
 
 // ── CALORIE STATUS ─────────────────────────────────────────────

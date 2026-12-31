@@ -2,6 +2,9 @@ export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { sessionExists } from "@/lib/requireSession";
+import { bodyProblem, MAX_DAILY_GOAL, minDailyGoal } from "@/lib/calorieSafety";
+import { cleanName } from "@/lib/emailText";
 import { readSession } from "@/lib/session";
 
 const supabase = createClient(
@@ -29,6 +32,9 @@ export async function GET(req: NextRequest) {
       .maybeSingle();
 
     return NextResponse.json({
+      // False until someone has entered their own numbers. The rest below are
+      // placeholders in that case, not facts about them.
+      onboarded: profile?.start_weight != null,
       name: profile?.name || sub.name || "there",
       username: profile?.username || null,
       email: sub.email,
@@ -59,7 +65,7 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const sid = req.cookies.get("trimtrack_session")?.value || body.session_id;
-    if (!sid) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+    if (!sid || !(await sessionExists(supabase, sid))) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
 
     // Body measurements were previously written through unchecked, which let
     // a goal weight of 170 kg sit against a start weight of 80. Validate here
@@ -93,16 +99,14 @@ export async function POST(req: NextRequest) {
     // rather than skipping the comparison.
     let effectiveStart = startWeight;
     let effectiveGoal = goalWeight;
-    if ((startWeight === null) !== (goalWeight === null)) {
-      const { data: stored } = await supabase
-        .from("profiles")
-        .select("start_weight, goal_weight")
-        .eq("session_id", sid)
-        .maybeSingle();
-      if (stored) {
-        if (effectiveStart === null) effectiveStart = num(stored.start_weight);
-        if (effectiveGoal === null) effectiveGoal = num(stored.goal_weight);
-      }
+    const { data: stored } = await supabase
+      .from("profiles")
+      .select("start_weight, goal_weight, height, gender, daily_calorie_goal")
+      .eq("session_id", sid)
+      .maybeSingle();
+    if ((startWeight === null) !== (goalWeight === null) && stored) {
+      if (effectiveStart === null) effectiveStart = num(stored.start_weight);
+      if (effectiveGoal === null) effectiveGoal = num(stored.goal_weight);
     }
 
     // TrimTrack is a weight-loss product — onboarding says "To lose" and the
@@ -121,13 +125,46 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const changesBody = startWeight !== null || goalWeight !== null || height !== null;
+    const problem = bodyProblem({
+      age: num(body.age),
+      startWeight: changesBody ? effectiveStart ?? num(stored?.start_weight) : null,
+      goalWeight: changesBody ? effectiveGoal ?? num(stored?.goal_weight) : null,
+      height: changesBody ? height ?? num(stored?.height) : null,
+    });
+    if (problem) return NextResponse.json({ error: problem }, { status: 400 });
+
+    // Never store a calorie target below the safe floor. A target that was
+    // already saved that low is lifted, so the rest of the form still saves.
+    const floor = minDailyGoal(body.gender ?? stored?.gender);
+    let dailyGoal = num(body.dailyCalorieGoal);
+    if (dailyGoal !== null) {
+      if (!Number.isFinite(dailyGoal) || dailyGoal > MAX_DAILY_GOAL) {
+        return NextResponse.json({ error: "That daily calorie goal is not valid" }, { status: 400 });
+      }
+      if (dailyGoal < floor) {
+        const unchanged = body.startWeight !== undefined || dailyGoal === stored?.daily_calorie_goal;
+        if (!unchanged) {
+          return NextResponse.json(
+            { error: `The lowest daily goal we can set is ${floor.toLocaleString("en-GB")} kcal` },
+            { status: 400 }
+          );
+        }
+        dailyGoal = floor;
+      }
+      dailyGoal = Math.round(dailyGoal);
+    } else if (stored?.daily_calorie_goal != null && stored.daily_calorie_goal < floor) {
+      dailyGoal = floor;
+    }
+
     // Map camelCase frontend fields to snake_case DB columns
     const dbRecord: any = {
       session_id: sid,
       updated_at: new Date().toISOString(),
     };
 
-    if (body.name !== undefined) dbRecord.name = body.name;
+    const name = cleanName(body.name);
+    if (name) dbRecord.name = name;
     if (body.age !== undefined) dbRecord.age = body.age;
     if (body.gender !== undefined) dbRecord.gender = body.gender;
     if (body.country !== undefined) dbRecord.country = body.country;
@@ -138,11 +175,11 @@ export async function POST(req: NextRequest) {
     if (body.avoidFoods !== undefined) dbRecord.avoid_foods = body.avoidFoods;
     if (body.startWeight !== undefined) dbRecord.start_weight = body.startWeight;
     if (body.goalWeight !== undefined) dbRecord.goal_weight = body.goalWeight;
-    if (body.dailyCalorieGoal !== undefined) dbRecord.daily_calorie_goal = body.dailyCalorieGoal;
+    if (dailyGoal !== null) dbRecord.daily_calorie_goal = dailyGoal;
 
     // Also update name in subscriptions table
-    if (body.name) {
-      await supabase.from("subscriptions").update({ name: body.name }).eq("session_id", sid);
+    if (name) {
+      await supabase.from("subscriptions").update({ name }).eq("session_id", sid);
     }
 
     const { error } = await supabase
@@ -154,7 +191,7 @@ export async function POST(req: NextRequest) {
       return (console.error(error), NextResponse.json({ error: "Server error" }, { status: 500 }));
     }
 
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, ...(dailyGoal !== null ? { dailyCalorieGoal: dailyGoal } : {}) });
   } catch (err: any) {
     console.error("Profile POST error:", err);
     return (console.error(err), NextResponse.json({ error: "Server error" }, { status: 500 }));

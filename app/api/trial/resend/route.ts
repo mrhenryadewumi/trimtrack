@@ -5,6 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 import { Resend } from "resend";
 import { createConfirmToken } from "@/lib/confirmToken";
 import { checkRateLimit } from "@/lib/rateLimit";
+import { cleanName, escapeHtml } from "@/lib/emailText";
 
 const RESEND_WINDOW_MS = 60 * 60 * 1000;
 const RESEND_EMAIL_LIMIT = 3;
@@ -111,7 +112,7 @@ export async function POST(req: NextRequest) {
             <h1 style="color:#b5f23d;margin:0;font-size:28px;">TrimTrack</h1>
             <p style="color:#a8d5b5;margin:8px 0 0;">Confirm your account</p>
           </div>
-          <h2 style="color:#0f1f14;">Hi ${sub.name || "there"},</h2>
+          <h2 style="color:#0f1f14;">Hi ${escapeHtml(cleanName(sub.name)) || "there"},</h2>
           <p style="color:#444;line-height:1.6;">Click below to confirm your email. This keeps your account recoverable if you ever forget your password.</p>
           <div style="text-align:center;margin:32px 0;">
             <a href="${appUrl}/api/trial/confirm?token=${confirmToken}"

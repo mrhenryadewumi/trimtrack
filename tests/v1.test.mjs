@@ -220,3 +220,44 @@ test("API routes never reuse a remembered database answer", () => {
     .map((f) => f.replace(ROOT, ""));
   assert.deepEqual(missing, []);
 });
+
+test("every Community route checks the account is real", () => {
+  for (const r of ["", "/replies", "/cheer", "/block", "/report"]) {
+    const src = read(`app/api/community${r}/route.ts`);
+    const handlers = (src.match(/export async function (GET|POST|DELETE)/g) || []).length;
+    const checks = (src.match(/await sessionExists\(/g) || []).length;
+    assert.equal(checks, handlers, `community${r}: ${handlers} handlers, ${checks} checks`);
+  }
+});
+
+test("calorie and body limits are enforced on the server", () => {
+  const api = read("app/api/profile/route.ts");
+  assert.match(api, /bodyProblem\(/);
+  assert.match(api, /minDailyGoal\(/);
+  assert.match(api, /await sessionExists\(/);
+  const limits = read("lib/calorieSafety.ts");
+  assert.match(limits, /"male" \? 1500 : 1200/);
+  assert.match(limits, /MIN_HEALTHY_BMI = 18\.5/);
+});
+
+test("the homepage only shows foods and features the app has", () => {
+  const home = read("app/page.tsx");
+  const foods = read("lib/foods.ts");
+  const block = home.slice(home.indexOf("const SEARCH_RESULTS"), home.indexOf("const CHAT"));
+  const rows = [...block.matchAll(/name: "([^"]+)", kcal: (\d+)/g)];
+  assert.equal(rows.length, 4);
+  for (const [, name, kcal] of rows) {
+    const line = foods.split("\n").find((l) => l.includes(`'${name}'`));
+    assert.ok(line && new RegExp(`kcal: ${kcal}\\b`).test(line), `${name} ${kcal} is not in the food list`);
+  }
+  assert.doesNotMatch(home, /Tap any number|actual week|on Android/);
+  assert.doesNotMatch(read("components/PhotoScanner.tsx"), /Trained on/);
+});
+
+test("members can delete their account on the website, and names are safe in emails", () => {
+  assert.match(read("app/profile/page.tsx"), /<DeleteAccount/);
+  const del = read("app/api/account/route.ts");
+  for (const t of ["blocked_members", "community_reports", "whatsapp_users"]) assert.match(del, new RegExp(t));
+  for (const r of ["app/api/trial/route.ts", "app/api/trial/resend/route.ts"]) assert.match(read(r), /Hi \$\{escapeHtml\(/);
+  assert.match(read("app/api/trial/route.ts"), /checkRateLimit\("signup-ip"/);
+});

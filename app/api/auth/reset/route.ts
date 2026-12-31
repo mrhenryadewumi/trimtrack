@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import bcrypt from "bcryptjs";
 import { isConfirmTokenExpired } from "@/lib/confirmToken";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -21,6 +22,12 @@ export async function POST(req: NextRequest) {
     if (password.length < 8) {
       return NextResponse.json({ ok: false, error: "Password must be at least 8 characters" }, { status: 400 });
     }
+
+    const [byEmail, byIp] = await Promise.all([
+      checkRateLimit("reset-email", email, 10, 60 * 60 * 1000),
+      checkRateLimit("reset-ip", getClientIp(req), 30, 60 * 60 * 1000),
+    ]);
+    if (!byEmail.allowed || !byIp.allowed) return NextResponse.json({ ok: false, error: "Too many attempts. Please try again later." }, { status: 429 });
 
     // The email promises the link lasts an hour; enforce it. Tokens issued
     // before the expiry format carry no expiry and still work, so links

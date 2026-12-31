@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { sessionExists } from "@/lib/requireSession";
 import { checkRateLimit } from "@/lib/rateLimit";
 
 const CHEER_WINDOW_MS = 60 * 60 * 1000;
@@ -17,6 +18,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const sessionId = req.cookies.get("trimtrack_session")?.value || body.session_id;
     if (!sessionId || !body.post_id) return NextResponse.json({ error: "Missing params" }, { status: 400 });
+    if (!(await sessionExists(supabase, sessionId))) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
 
     const limit = await checkRateLimit("community-cheer", sessionId, CHEER_LIMIT, CHEER_WINDOW_MS);
     if (!limit.allowed) {

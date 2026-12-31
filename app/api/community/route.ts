@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { sessionExists } from "@/lib/requireSession";
 import { checkRateLimit } from "@/lib/rateLimit";
 import { publicName } from "@/lib/username";
 import { readSession } from "@/lib/session";
@@ -19,6 +20,7 @@ export async function GET(req: NextRequest) {
   try {
     const sessionId = readSession(req);
     if (!sessionId) return NextResponse.json({ error: "Missing session" }, { status: 401 });
+    if (!(await sessionExists(supabase, sessionId))) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
 
     // Who this member has blocked. Their posts never enter the feed.
     const { data: blocks } = await supabase
@@ -72,6 +74,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const sessionId = req.cookies.get("trimtrack_session")?.value || body.session_id;
     if (!sessionId) return NextResponse.json({ error: "Missing session" }, { status: 401 });
+    if (!(await sessionExists(supabase, sessionId))) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
 
     const text = (body.body || "").trim();
     if (!text) return NextResponse.json({ error: "Empty post" }, { status: 400 });
@@ -104,6 +107,7 @@ export async function DELETE(req: NextRequest) {
     const body = await req.json();
     const sessionId = req.cookies.get("trimtrack_session")?.value || body.session_id;
     if (!sessionId || !body.id) return NextResponse.json({ error: "Missing params" }, { status: 400 });
+    if (!(await sessionExists(supabase, sessionId))) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
     const { error } = await supabase.from("community_posts").delete().eq("id", body.id).eq("session_id", sessionId);
     if (error) throw error;
     return NextResponse.json({ ok: true });

@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { checkRateLimit, getClientIp } from '@/lib/rateLimit'
 
 // Service-role, like the rest of the API. The anon client this used to build
 // went through row-level security, so inserts could be rejected — and the
@@ -17,6 +18,9 @@ export async function POST(req: NextRequest) {
     if (!email || typeof email !== 'string' || !email.includes('@')) {
       return NextResponse.json({ error: 'Invalid email' }, { status: 400 })
     }
+
+    const limit = await checkRateLimit('waitlist-ip', getClientIp(req), 20, 60 * 60 * 1000)
+    if (!limit.allowed) return NextResponse.json({ error: 'Too many attempts. Please try again later.' }, { status: 429 })
 
     const { error } = await supabase
       .from('waitlist')

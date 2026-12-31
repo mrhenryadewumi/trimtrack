@@ -64,12 +64,24 @@ export async function DELETE(req: NextRequest) {
     if (postIds.length > 0) {
       await supabase.from("community_cheers").delete().in("post_id", postIds);
       await supabase.from("community_replies").delete().in("post_id", postIds);
+      await supabase.from("community_reports").delete().in("post_id", postIds);
     }
 
     // Children first, then the rows they hang off, then the user record.
     await supabase.from("community_cheers").delete().eq("session_id", sessionId);
     await supabase.from("community_replies").delete().eq("session_id", sessionId);
     await supabase.from("community_posts").delete().eq("session_id", sessionId);
+
+    await supabase.from("community_reports").delete().eq("session_id", sessionId);
+    await supabase.from("blocked_members").delete().eq("session_id", sessionId);
+    await supabase.from("blocked_members").delete().eq("blocked_session_id", sessionId);
+
+    // WhatsApp logging keeps the phone number, and messages are keyed by it.
+    const { data: phones } = await supabase.from("whatsapp_users").select("phone").eq("session_id", sessionId);
+    for (const { phone } of phones || []) {
+      await supabase.from("wa_messages").delete().eq("phone", phone);
+      await supabase.from("whatsapp_users").delete().eq("phone", phone);
+    }
 
     await supabase.from("meal_entries").delete().eq("session_id", sessionId);
     await supabase.from("food_statements").delete().eq("session_id", sessionId);

@@ -191,24 +191,25 @@ function LogoMark() {
 
 const STEPS = [
   { n: "01", title: "Point the camera", body: "One photo of the plate. It reads the dish, not a barcode, so it works on food that never came in a packet." },
-  { n: "02", title: "Correct anything", body: "The estimate is a starting point. Tap any number and change it - your correction is what gets saved." },
+  { n: "02", title: "Check before you save", body: "You see the dish, the calories and how sure we are before anything is saved. Not right? Retake it, or pick the dish from the list." },
   { n: "03", title: "See what is left", body: "The ring shows the calories still available today, and the macro bars show where they should come from." },
 ];
 
 const FOODS = ["Jollof rice", "Egusi", "Akara", "Pounded yam", "Suya", "Moin moin", "Pepper soup"];
 
+// Real rows from lib/foods.ts. A test checks that they still match.
 const SEARCH_RESULTS = [
-  { name: "Egusi soup", detail: "1 bowl | 285 kcal" },
-  { name: "Egusi with eba", detail: "1 plate | 640 kcal" },
-  { name: "Egusi with pounded yam", detail: "1 plate | 680 kcal" },
-  { name: "Egusi (melon seed) raw", detail: "100 g | 557 kcal" },
+  { name: "Boiled Plantain (1 finger)", kcal: 122 },
+  { name: "Roasted Plantain / Boli", kcal: 109 },
+  { name: "Fried Plantain (5 slices)", kcal: 220 },
+  { name: "Plantain Chips (1 small bag)", kcal: 160 },
 ];
 
 const CHAT = [
-  { from: "user", text: "Why has the scale not moved this week?" },
-  { from: "coach", text: "Your average is 1,610 a day against a 1,500 target - close, but not under. Tuesday and Thursday were the heavy ones, both dinners over 800." },
-  { from: "user", text: "So cut dinner?" },
-  { from: "coach", text: "Or move some of it to lunch. You logged nothing before 2pm on both days, which is usually what makes dinner large." },
+  { from: "user", text: "What can I have for dinner?" },
+  { from: "coach", text: "You have 255 kcal left today. A bowl of pepper soup is about 180, so that fits." },
+  { from: "user", text: "Can I add plantain?" },
+  { from: "coach", text: "Half a finger, boiled, is about 60. That still keeps you inside your goal." },
 ];
 
 export default function Home() {
@@ -309,7 +310,7 @@ export default function Home() {
             </div>
 
             <p style={{ fontSize: 14, color: C.mut, margin: "16px 0 0" }}>
-              Same account on the web and on Android. No card. We will not charge you while we test.
+              Works in your phone&apos;s browser. No card. We will not charge you while we test.
             </p>
           </div>
 
@@ -323,7 +324,7 @@ export default function Home() {
         <div className="wrap" style={{ padding: "72px 24px" }}>
           <h2 style={{ fontSize: 34, color: C.ink, marginBottom: 10 }}>Three taps, not a spreadsheet</h2>
           <p style={{ fontSize: 17, color: C.mut, margin: "0 0 34px", maxWidth: "60ch" }}>
-            The whole loop takes about fifteen seconds, which is the only reason anyone keeps doing it.
+            Quick enough to do before the food goes cold, which is the only reason anyone keeps doing it.
           </p>
           <div className="three">
             {STEPS.map((s) => (
@@ -392,7 +393,7 @@ export default function Home() {
                 marginBottom: 12,
               }}
             >
-              egusi<span style={{ color: C.acc }}>|</span>
+              plantain<span style={{ color: C.acc }}>|</span>
             </div>
             {SEARCH_RESULTS.map((r) => (
               <div
@@ -407,7 +408,7 @@ export default function Home() {
               >
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: 15, fontWeight: 700, color: C.ink }}>{r.name}</div>
-                  <div style={{ fontFamily: NUM, fontSize: 12, color: C.mut, marginTop: 3 }}>{r.detail}</div>
+                  <div style={{ fontFamily: NUM, fontSize: 12, color: C.mut, marginTop: 3 }}>{r.kcal} kcal</div>
                 </div>
                 <span
                   style={{
@@ -459,9 +460,8 @@ export default function Home() {
           <div>
             <h2 style={{ fontSize: 34, color: C.ink, marginBottom: 14 }}>A coach that has read your diary</h2>
             <p style={{ fontSize: 17, color: C.body, margin: "0 0 18px" }}>
-              Ask it anything and it answers with your actual week in front of it - what you logged,
-              when you logged it, and where the calories went. No generic advice about drinking more
-              water.
+              Ask it anything and it answers with your day in front of it - the meals you logged, the
+              calories you have left and your goal. No generic advice about drinking more water.
             </p>
             <p style={{ fontSize: 15, color: C.mut, margin: 0 }}>
               It is a diary, not a doctor. It cannot diagnose, treat or prescribe, and it will say so.
@@ -491,7 +491,7 @@ export default function Home() {
         >
           <h2 style={{ fontSize: 38, color: C.ink, marginBottom: 12 }}>Start tonight. It takes one plate.</h2>
           <p style={{ fontSize: 17, color: C.body, margin: "0 auto 28px", maxWidth: "52ch" }}>
-            Free while we test. No card. Same account on the web and on Android.
+            Free while we test. No card. Works in your phone&apos;s browser.
           </p>
           <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
             <Link

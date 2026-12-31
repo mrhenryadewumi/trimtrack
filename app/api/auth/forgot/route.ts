@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { Resend } from "resend";
 import { createConfirmToken } from "@/lib/confirmToken";
-import { checkRateLimit } from "@/lib/rateLimit";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
 /** Matches the "expires in 1 hour" line in the email below. */
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
@@ -27,8 +27,11 @@ export async function POST(req: NextRequest) {
     // silently send nothing and look identical to success.
     const email = String(rawEmail).trim().toLowerCase();
 
-    const limit = await checkRateLimit("forgot-password", email, FORGOT_EMAIL_LIMIT, FORGOT_WINDOW_MS);
-    if (!limit.allowed) {
+    const [limit, byIp] = await Promise.all([
+      checkRateLimit("forgot-password", email, FORGOT_EMAIL_LIMIT, FORGOT_WINDOW_MS),
+      checkRateLimit("forgot-ip", getClientIp(req), 20, FORGOT_WINDOW_MS),
+    ]);
+    if (!limit.allowed || !byIp.allowed) {
       return NextResponse.json(
         { ok: false, error: "Too many requests. Try again later." },
         { status: 429 }
@@ -43,7 +46,8 @@ export async function POST(req: NextRequest) {
       .from("subscriptions")
       .select("id, name")
       .eq("email", email)
-      .single();
+      .limit(1)
+      .maybeSingle();
 
     if (!user) {
       return NextResponse.json({ ok: true });

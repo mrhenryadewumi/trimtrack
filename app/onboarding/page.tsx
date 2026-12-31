@@ -1,8 +1,9 @@
 "use client"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
 import { calcDailyGoal, calcWeeksToGoal } from "@/lib/calculations"
+import { bodyProblem, minGoalWeight } from "@/lib/calorieSafety"
 import type { UserProfile, Gender, Activity, DrinkHabit } from "@/types"
 
 const COUNTRIES = ["Nigeria","UK","USA","Canada","Ghana","South Africa","Australia","Germany","Other"]
@@ -29,6 +30,8 @@ export default function OnboardingPage() {
   const router = useRouter()
   const [step, setStep] = useState(0)
   const [saving, setSaving] = useState(false)
+  const [ready, setReady] = useState(false)
+  const [error, setError] = useState("")
   const [profile, setProfile] = useState<Partial<UserProfile>>({
     name: "",
     age: 28,
@@ -43,13 +46,43 @@ export default function OnboardingPage() {
     reminders: true,
   })
 
+  // Answers are saved to an account, so there has to be one first.
+  useEffect(() => {
+    fetch("/api/profile", { credentials: "include" })
+      .then(r => (r.ok ? r.json() : null))
+      .then(data => {
+        if (!data) { router.replace("/trial"); return }
+        if (data.onboarded) { router.replace("/dashboard"); return }
+        if (data.name && data.name !== "there") setProfile(p => ({ ...p, name: data.name }))
+        setReady(true)
+      })
+      .catch(() => router.replace("/login"))
+  }, [router])
+
+  function next() {
+    const age = step === 0 ? profile.age ?? NaN : null
+    const body = step === 1 ? { startWeight: profile.startWeight, goalWeight: profile.goalWeight, height: profile.height } : {}
+    const problem = step === 0 && !profile.name?.trim() ? "Please enter your name." : bodyProblem({ age, ...body })
+    setError(problem || "")
+    if (!problem) setStep(s => s + 1)
+  }
+
+  function later() {
+    try { sessionStorage.setItem("trimtrack_setup_later", "1") } catch {}
+    router.push("/dashboard")
+  }
+
   function update<K extends keyof UserProfile>(key: K, val: UserProfile[K]) {
+    setError("")
     setProfile(p => {
       const next = { ...p, [key]: val }
       // Keep the pair coherent: lowering the current weight must drag an
       // now-impossible goal down with it, or the stale value gets submitted
       // even though the slider renders clamped.
       const start = next.startWeight
+      if (typeof next.height === "number" && typeof next.goalWeight === "number") {
+        next.goalWeight = Math.max(next.goalWeight, minGoalWeight(next.height))
+      }
       const goal = next.goalWeight
       if (typeof start === "number" && typeof goal === "number" && goal >= start) {
         next.goalWeight = Math.max(30, start - 1)
@@ -78,16 +111,23 @@ export default function OnboardingPage() {
     setSaving(true)
     const finalProfile: UserProfile = { ...(profile as UserProfile), dailyCalorieGoal: getCalGoal() }
     localStorage.setItem("trimtrack_profile", JSON.stringify(finalProfile))
+    setError("")
     try {
-      await fetch("/api/profile", {
+      const res = await fetch("/api/profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(finalProfile),
       })
-    } catch (e) { console.error(e) }
-    setSaving(false)
-    router.push("/trial")
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data.error || "Could not save your plan. Please try again.")
+      router.push("/dashboard")
+    } catch (e) {
+      setError(e instanceof Error && e.message ? e.message : "Could not save your plan. Please try again.")
+      setSaving(false)
+    }
   }
+
+  if (!ready) return <div className="min-h-screen flex items-center justify-center bg-[#f6fbf8] text-green-800 font-semibold">Loading...</div>
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-4 py-12 bg-[#f6fbf8]">
@@ -127,8 +167,8 @@ export default function OnboardingPage() {
                   </div>
                   <div>
                     <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide block mb-1.5">Age</label>
-                    <input className="input-base" type="number" placeholder="28" value={profile.age}
-                      onChange={e => update("age", parseInt(e.target.value) || 28)} min={16} max={80} />
+                    <input className="input-base" type="number" placeholder="28" value={Number.isFinite(profile.age) ? profile.age : ""}
+                      onChange={e => update("age", parseInt(e.target.value))} min={16} max={80} />
                   </div>
                 </div>
                 <div className="mb-4">
@@ -167,7 +207,7 @@ export default function OnboardingPage() {
                   {
                     label: "Goal weight (kg)",
                     key: "goalWeight",
-                    min: 30,
+                    min: Math.min(minGoalWeight(profile.height ?? 170), Math.max(30, (profile.startWeight ?? 80) - 1)),
                     max: Math.max(30, (profile.startWeight ?? 80) - 1),
                   },
                   { label: "Height (cm)", key: "height", min: 100, max: 250 },
@@ -320,12 +360,14 @@ export default function OnboardingPage() {
 
         </AnimatePresence>
 
+        {error && <p role="alert" className="text-sm font-semibold text-red-700 mt-5 text-center">{error}</p>}
+
         <div className="flex justify-between items-center mt-6">
           {step > 0 && step < 4 ? (
-            <button onClick={() => setStep(s => s-1)} className="btn-secondary">Back</button>
+            <button onClick={() => { setError(""); setStep(s => s-1) }} className="btn-secondary">Back</button>
           ) : <div />}
           {step < 3 ? (
-            <button onClick={() => setStep(s => s+1)} className="btn-primary">Continue</button>
+            <button onClick={next} className="btn-primary">Continue</button>
           ) : step === 3 ? (
             <button onClick={() => setStep(4)} className="btn-primary">See my plan</button>
           ) : (
@@ -333,6 +375,10 @@ export default function OnboardingPage() {
               {saving ? "Setting up..." : "Start tracking now"}
             </button>
           )}
+        </div>
+
+        <div className="text-center mt-4">
+          <button onClick={later} className="text-green-800 underline px-4 py-2">I will do this later</button>
         </div>
 
       </div>

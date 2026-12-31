@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import PushButton from "@/components/PushButton";
+import DeleteAccount from "@/components/DeleteAccount";
 import UsernameField from "@/components/UsernameField";
 import { InviteButton } from "@/components/ShareSheet";
 
@@ -63,9 +64,10 @@ export default function ProfilePage() {
       });
       const data = await res.json();
       if (data.ok) {
+        if (data.dailyCalorieGoal) update("dailyCalorieGoal", data.dailyCalorieGoal);
         localStorage.setItem("trimtrack_profile", JSON.stringify(profile));
         setSaved(true); setTimeout(() => setSaved(false), 2000);
-      } else { setError("Failed to save. Please try again."); }
+      } else { setError(data.error || "Failed to save. Please try again."); }
     } catch { setError("Network error."); }
     finally { setSaving(false); }
   };
@@ -179,6 +181,8 @@ export default function ProfilePage() {
         <div style={{ textAlign: "center", paddingTop: "14px", borderTop: `1px solid ${LINE}` }}>
           <button onClick={handleLogout} style={{ color: MUT, background: "none", border: `1px solid ${LINE3}`, borderRadius: "99px", padding: "10px 22px", fontSize: "13px", cursor: "pointer", fontWeight: 600 }}>Log out</button>
         </div>
+
+        <DeleteAccount />
       </div>
 
       <nav style={{ position: "fixed" as const, bottom: 0, left: 0, right: 0, height: "72px", background: "rgba(10,19,16,0.92)", backdropFilter: "blur(20px)", borderTop: `1px solid ${LINE}`, display: "flex", justifyContent: "space-around", alignItems: "center", padding: "0 8px" }}>

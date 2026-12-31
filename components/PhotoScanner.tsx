@@ -2,6 +2,7 @@
 import { useState, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import ShareSheet from '@/components/ShareSheet'
+import { resizePhoto } from '@/lib/resizePhoto'
 
 interface ScanResult {
   identified: boolean
@@ -40,30 +41,25 @@ export default function PhotoScanner({ onAdd, mealType, autoOpen = false, onClos
     if (!file) return
     setError('')
     setResult(null)
-    const reader = new FileReader()
-    reader.onload = async (e) => {
-      const base64Full = e.target?.result as string
-      setPreview(base64Full)
-      const base64Data = base64Full.split(',')[1]
-      const mediaType = file.type || 'image/jpeg'
-      setScanning(true)
-      try {
-        const res = await fetch('/api/scan', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ image: base64Data, mediaType }),
-        })
-        const data = await res.json()
-        if (data.error) throw new Error(data.error)
-        setResult(data)
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : ''
-        setError(msg || 'Could not analyse image. Please try again.')
-      } finally {
-        setScanning(false)
-      }
+    setScanning(true)
+    try {
+      const photo = await resizePhoto(file)
+      setPreview(photo.dataUrl)
+      const res = await fetch('/api/scan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image: photo.dataUrl.split(',')[1], mediaType: photo.mediaType }),
+      })
+      const data = await res.json().catch(() => null)
+      if (!data) throw new Error('Could not analyse that photo. Please try again.')
+      if (data.error) throw new Error(data.error)
+      setResult(data)
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : ''
+      setError(msg || 'Could not analyse image. Please try again.')
+    } finally {
+      setScanning(false)
     }
-    reader.readAsDataURL(file)
   }
 
   function handleAdd() {
@@ -142,7 +138,7 @@ export default function PhotoScanner({ onAdd, mealType, autoOpen = false, onClos
                         Take a photo. We name the dish, then look up calories in the food tables - we do not guess.
                       </p>
                       <div className="inline-flex items-center gap-1.5 bg-[#233020] text-[#b5f23d] text-xs font-semibold px-3 py-1.5 rounded-full mt-3">
-                        Trained on Nigerian and West African foods
+                        Knows Nigerian and West African dishes
                       </div>
                     </div>
 
@@ -171,9 +167,9 @@ export default function PhotoScanner({ onAdd, mealType, autoOpen = false, onClos
                     </div>
 
                     <input ref={cameraRef} type="file" accept="image/*" capture="environment"
-                      className="hidden" onChange={e => e.target.files?.[0] && handleImage(e.target.files[0])} />
+                      className="hidden" onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) handleImage(f) }} />
                     <input ref={fileRef} type="file" accept="image/*"
-                      className="hidden" onChange={e => e.target.files?.[0] && handleImage(e.target.files[0])} />
+                      className="hidden" onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) handleImage(f) }} />
                   </>
                 )}
 

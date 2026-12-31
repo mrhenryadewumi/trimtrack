@@ -20,9 +20,10 @@ export default function DeleteAccountPage() {
 
       <H2>In the app</H2>
       <P>
-        Open <Strong>You</Strong>, scroll to the bottom, and tap{" "}
-        <Strong>Delete account</Strong>. You will be asked to confirm twice —
-        once by typing the word DELETE — and then signed out.
+        Open <Strong>Profile</Strong> on the website, or <Strong>You</Strong> in
+        the phone app. Scroll to the bottom and tap{" "}
+        <Strong>Delete account</Strong>. You will be asked to type the word
+        DELETE to confirm, and then signed out.
       </P>
 
       <H2>What gets removed</H2>

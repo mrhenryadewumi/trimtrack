@@ -6,6 +6,12 @@ import { Resend } from "resend";
 import bcrypt from "bcryptjs";
 import { createConfirmToken } from "@/lib/confirmToken";
 import { createSessionId } from "@/lib/sessionId";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
+import { cleanName, escapeHtml } from "@/lib/emailText";
+
+// Mobile networks put many people behind one address, so this is generous.
+const SIGNUP_IP_LIMIT = 20;
+const SIGNUP_WINDOW_MS = 60 * 60 * 1000;
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -15,10 +21,14 @@ const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KE
 
 export async function POST(req: NextRequest) {
   try {
-    const { name, email: rawEmail, password } = await req.json();
+    const { name: rawName, email: rawEmail, password } = await req.json();
+    const name = cleanName(rawName);
 
     if (!rawEmail) return NextResponse.json({ ok: false, error: "Email is required" }, { status: 400 });
     if (!password || password.length < 8) return NextResponse.json({ ok: false, error: "Password must be at least 8 characters" }, { status: 400 });
+
+    const limit = await checkRateLimit("signup-ip", getClientIp(req), SIGNUP_IP_LIMIT, SIGNUP_WINDOW_MS);
+    if (!limit.allowed) return NextResponse.json({ ok: false, error: "Too many attempts. Please try again later." }, { status: 429 });
 
     // Store one canonical form. Without this, Henry@ and henry@ are two
     // accounts, and the unique index would reject the second with a 500.
@@ -65,7 +75,7 @@ export async function POST(req: NextRequest) {
         );
       }
       console.error("DB error:", dbError);
-      return NextResponse.json({ ok: false, error: dbError.message }, { status: 500 });
+      return NextResponse.json({ ok: false, error: "Could not create your account. Please try again." }, { status: 500 });
     }
 
     if (resend) await resend.emails.send({
@@ -78,7 +88,7 @@ export async function POST(req: NextRequest) {
             <h1 style="color:#b5f23d;margin:0;font-size:28px;">TrimTrack</h1>
             <p style="color:#a8d5b5;margin:8px 0 0;">Confirm your account</p>
           </div>
-          <h2 style="color:#0f1f14;">Hi ${name || "there"},</h2>
+          <h2 style="color:#0f1f14;">Hi ${escapeHtml(name) || "there"},</h2>
           <p style="color:#444;line-height:1.6;">Click below to confirm your email and start using TrimTrack. It is free while we test.</p>
           <div style="text-align:center;margin:32px 0;">
             <a href="${appUrl}/api/trial/confirm?token=${confirmToken}"

@@ -43,7 +43,7 @@ export default function SupportPage() {
         we&apos;ll send you everything we hold within 30 days.
       </P>
       <P>
-        <Strong>I want my account gone.</Strong> You → Delete account. It&apos;s
+        <Strong>I want my account gone.</Strong> Profile → Delete account (You in the phone app). It&apos;s
         immediate and permanent.
       </P>
 

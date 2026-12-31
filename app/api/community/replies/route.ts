@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { sessionExists } from "@/lib/requireSession";
 import { checkRateLimit } from "@/lib/rateLimit";
 import { publicName } from "@/lib/username";
 import { readSession } from "@/lib/session";
@@ -21,6 +22,7 @@ export async function GET(req: NextRequest) {
     if (!postId) return NextResponse.json({ error: "Missing post_id" }, { status: 400 });
 
     const sessionId = readSession(req);
+    if (!sessionId || !(await sessionExists(supabase, sessionId))) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
 
     const { data, error } = await supabase
       .from("community_replies")
@@ -62,6 +64,7 @@ export async function POST(req: NextRequest) {
     const sessionId = req.cookies.get("trimtrack_session")?.value || body.session_id;
     const text = (body.body || "").trim();
     if (!sessionId || !body.post_id || !text) return NextResponse.json({ error: "Missing params" }, { status: 400 });
+    if (!(await sessionExists(supabase, sessionId))) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
     if (text.length > BODY_MAX_LENGTH) {
       return NextResponse.json({ error: "Reply is too long" }, { status: 400 });
     }

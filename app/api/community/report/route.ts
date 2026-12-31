@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { sessionExists } from "@/lib/requireSession";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -24,7 +25,7 @@ export async function POST(req: NextRequest) {
     const sessionId =
       req.cookies.get("trimtrack_session")?.value || body.session_id;
 
-    if (!sessionId) {
+    if (!sessionId || !(await sessionExists(supabase, sessionId))) {
       return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
     }
 
