@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { COMPANY } from "@/lib/company";
 
 // Marketing page only - routes and the signup flow are untouched.
 // Palette is the mobile app's, exactly.
@@ -557,8 +558,7 @@ export default function Home() {
         </div>
         <div className="wrap" style={{ padding: "0 24px 40px" }}>
           <div style={{ borderTop: `1px solid ${C.line}`, paddingTop: 20, fontSize: 13, color: C.faint }}>
-            Rainclean Solutions Limited, trading as Tapin Studio. Company number 16751715, registered
-            in England and Wales.
+            {COMPANY.name}. Company number {COMPANY.number}, registered in {COMPANY.registeredIn}.
           </div>
         </div>
       </footer>

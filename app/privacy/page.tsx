@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LegalPage, { A, H2, LI, P, Strong, UL } from "@/components/LegalPage";
+import { COMPANY, PREVIOUS_COMPANY } from "@/lib/company";
 
 export const metadata: Metadata = {
   title: "Privacy Policy — TrimTrack",
@@ -12,15 +13,18 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="31 December 2026" current="/privacy">
+    <LegalPage title="Privacy Policy" updated="2 January 2027" current="/privacy">
       <P>
-        TrimTrack is operated by <Strong>Rainclean Solutions Limited</Strong>,
-        trading as Tapin Studio, a company registered in England and Wales,
-        company number <Strong>16751715</Strong>, at{" "}
-        <Strong>
-          4 Ashwood Croft, Hebburn, NE31 1BT, United Kingdom
-        </Strong>
-        .
+        TrimTrack is operated by <Strong>{COMPANY.name}</Strong>, a company
+        registered in {COMPANY.registeredIn}, company number{" "}
+        <Strong>{COMPANY.number}</Strong>
+        {COMPANY.address && <>, at <Strong>{COMPANY.address}</Strong></>}. It is
+        responsible for your information.
+      </P>
+      <P>
+        Until January 2027, TrimTrack was operated by {PREVIOUS_COMPANY}. Your
+        account and food diary moved to {COMPANY.name} with the app. What we
+        collect and what we use it for has not changed.
       </P>
 
       <H2>What we collect</H2>
@@ -134,7 +138,8 @@ export default function PrivacyPage() {
 
       <H2>Where your data goes</H2>
       <P>
-        Our database is hosted in Switzerland. The companies that host the app,
+        {COMPANY.name}, which runs TrimTrack, is registered in{" "}
+        {COMPANY.registeredIn}. Our database is hosted in Switzerland. The companies that host the app,
         send our emails and provide the AI are based in the United States, so
         some of your information is handled there. When your information leaves
         the UK, we rely on safeguards recognised by UK law. Email us if you would
@@ -187,9 +192,8 @@ export default function PrivacyPage() {
 
       <H2>Contact</H2>
       <P>
-        Rainclean Solutions Limited (trading as Tapin Studio)
-        <br />
-        4 Ashwood Croft, Hebburn, NE31 1BT, United Kingdom
+        {COMPANY.name}
+        {COMPANY.address && <><br />{COMPANY.address}</>}
         <br />
         <A href="mailto:privacy@trimtrack.fit">privacy@trimtrack.fit</A>
       </P>

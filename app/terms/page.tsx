@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LegalPage, { A, H2, P, Strong } from "@/components/LegalPage";
+import { COMPANY } from "@/lib/company";
 
 export const metadata: Metadata = {
   title: "Terms of Use — TrimTrack",
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms of Use" updated="30 August 2026" current="/terms">
+    <LegalPage title="Terms of Use" updated="2 January 2027" current="/terms">
       <P>
         By using TrimTrack you agree to these terms. If you don&apos;t,
         don&apos;t use it.
@@ -80,9 +81,9 @@ export default function TermsPage() {
       </P>
 
       <P>
-        <Strong>Rainclean Solutions Limited</Strong>, trading as Tapin Studio.
-        Company number 16751715, registered in England and Wales.
-        <br />4 Ashwood Croft, Hebburn, NE31 1BT, United Kingdom
+        <Strong>{COMPANY.name}</Strong>. Company number {COMPANY.number},
+        registered in {COMPANY.registeredIn}.
+        {COMPANY.address && <><br />{COMPANY.address}</>}
       </P>
     </LegalPage>
   );

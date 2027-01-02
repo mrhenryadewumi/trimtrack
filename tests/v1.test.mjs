@@ -286,3 +286,12 @@ test("the light set-up page sets its own dark text", () => {
   // made everything typed here invisible.
   assert.match(read("app/onboarding/page.tsx"), /bg-\[#f6fbf8\] text-gray-900"/);
 });
+
+test("one company is named everywhere, and consent names the same one", () => {
+  const name = read("lib/company.ts").match(/name: "([^"]+)"/)[1];
+  assert.ok(read("lib/consent.ts").includes(`I agree that ${name},`), "consent text names a different company");
+  for (const rel of ["app/page.tsx", "app/privacy/page.tsx", "app/terms/page.tsx", "app/support/page.tsx"]) {
+    assert.match(read(rel), /COMPANY\.name/);
+    assert.doesNotMatch(read(rel), /Rainclean|16751715|Ashwood/, `${rel} still has the old company typed in`);
+  }
+});

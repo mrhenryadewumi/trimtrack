@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import AuthShell, { C, btnStyle } from "@/components/AuthShell";
 import HealthConsent from "@/components/HealthConsent";
 import { HEALTH_CONSENT_VERSION } from "@/lib/consent";
+import { COMPANY, PREVIOUS_COMPANY } from "@/lib/company";
 
 export default function ConsentPage() {
   const router = useRouter();
@@ -55,7 +56,7 @@ export default function ConsentPage() {
       <div style={{ background: C.card, borderRadius: 20, padding: 28, border: `1px solid ${C.line}` }}>
         <h1 style={{ fontSize: 22, fontWeight: 800, color: C.ink, margin: "0 0 8px" }}>Your health information</h1>
         <p style={{ color: C.body, fontSize: 15, lineHeight: 1.5, margin: "0 0 18px" }}>
-          We have updated our privacy policy. To keep your food diary running, we need your clear agreement.
+          TrimTrack is now run by {COMPANY.name}, instead of {PREVIOUS_COMPANY}. To keep your food diary running, we need your clear agreement.
         </p>
         <HealthConsent checked={agreed} onChange={(v) => { setAgreed(v); setError(""); }} />
         {error && <p role="alert" style={{ color: C.danger, fontSize: 14, marginBottom: 14 }}>{error}</p>}

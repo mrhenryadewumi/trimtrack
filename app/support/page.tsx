@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LegalPage, { A, H2, P, Strong } from "@/components/LegalPage";
+import { COMPANY } from "@/lib/company";
 
 export const metadata: Metadata = {
   title: "Help with TrimTrack",
@@ -62,9 +63,9 @@ export default function SupportPage() {
 
       <H2>Who runs TrimTrack</H2>
       <P>
-        <Strong>Rainclean Solutions Limited</Strong>, trading as Tapin Studio.
-        Company number 16751715, registered in England and Wales.
-        <br />4 Ashwood Croft, Hebburn, NE31 1BT, United Kingdom
+        <Strong>{COMPANY.name}</Strong>. Company number {COMPANY.number},
+        registered in {COMPANY.registeredIn}.
+        {COMPANY.address && <><br />{COMPANY.address}</>}
         <br />
         <A href="mailto:hello@trimtrack.fit">hello@trimtrack.fit</A>
       </P>
