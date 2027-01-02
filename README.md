@@ -6,7 +6,7 @@ Live: [www.trimtrack.fit](https://www.trimtrack.fit)
 
 ## What it does
 
-- **Photo meal scanning**: a photo goes to Claude (vision) with a prompt tuned for West African plates (jollof vs egusi vs moin moin), with GPT-4o as fallback. The estimate is cross-checked against a built-in Nigerian food catalog, then Open Food Facts, then USDA FoodData Central.
+- **Photo meal scanning**: a photo goes to Claude (vision) with a prompt that covers food from around the world, African dishes included, with GPT-4o as fallback. A single food that is in the built-in list uses the list's calories; anything else uses an estimate from the photo, labelled as one.
 - **Calorie goal**: BMR / TDEE from a 4-step onboarding, with a weeks-to-goal projection.
 - **AI coach**: a chat that reads the member's diary for the day before answering.
 - **Daily statements and trends**: each logged meal rebuilds that day's statement, including back-dated meals.

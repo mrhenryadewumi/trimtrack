@@ -17,6 +17,7 @@ interface ScanResult {
   message?: string
   source?: string
   estimate?: boolean
+  ai_estimate?: boolean
 }
 
 interface PhotoScannerProps {
@@ -34,6 +35,9 @@ export default function PhotoScanner({ onAdd, mealType, autoOpen = false, onClos
   const [preview, setPreview] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [sharing, setSharing] = useState(false)
+  const [photo, setPhoto] = useState<{ dataUrl: string; mediaType: string } | null>(null)
+  const [fixing, setFixing] = useState(false)
+  const [hint, setHint] = useState('')
   const fileRef = useRef<HTMLInputElement>(null)
   const cameraRef = useRef<HTMLInputElement>(null)
 
@@ -43,17 +47,10 @@ export default function PhotoScanner({ onAdd, mealType, autoOpen = false, onClos
     setResult(null)
     setScanning(true)
     try {
-      const photo = await resizePhoto(file)
-      setPreview(photo.dataUrl)
-      const res = await fetch('/api/scan', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ image: photo.dataUrl.split(',')[1], mediaType: photo.mediaType }),
-      })
-      const data = await res.json().catch(() => null)
-      if (!data) throw new Error('Could not analyse that photo. Please try again.')
-      if (data.error) throw new Error(data.error)
-      setResult(data)
+      const small = await resizePhoto(file)
+      setPhoto(small)
+      setPreview(small.dataUrl)
+      setResult(await analyse(small))
     } catch (err) {
       const msg = err instanceof Error ? err.message : ''
       setError(msg || 'Could not analyse image. Please try again.')
@@ -62,9 +59,40 @@ export default function PhotoScanner({ onAdd, mealType, autoOpen = false, onClos
     }
   }
 
+  async function analyse(photo: { dataUrl: string; mediaType: string }, hint?: string): Promise<ScanResult> {
+      const res = await fetch('/api/scan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image: photo.dataUrl.split(',')[1], mediaType: photo.mediaType, hint }),
+      })
+      const data = await res.json().catch(() => null)
+      if (!data) throw new Error('Could not analyse that photo. Please try again.')
+      if (data.error) throw new Error(data.error)
+      return data
+  }
+
+  // The member says what it really is, and we look at the same photo again.
+  async function fixName() {
+    const name = hint.trim()
+    if (!photo || !name) return
+    setError('')
+    setScanning(true)
+    try {
+      setResult(await analyse(photo, name))
+      setFixing(false)
+      setHint('')
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : ''
+      setResult(null)
+      setError(msg || 'Could not check that. Please try again.')
+    } finally {
+      setScanning(false)
+    }
+  }
+
   function handleAdd() {
     if (!result?.identified || !result.meal_name) return
-    if (result.estimate || !result.kcal) return
+    if (result.estimate || result.kcal == null) return
     onAdd({
       food_name: result.meal_name,
       kcal: result.kcal || 0,
@@ -78,6 +106,9 @@ export default function PhotoScanner({ onAdd, mealType, autoOpen = false, onClos
   function reset() {
     setResult(null)
     setPreview(null)
+    setPhoto(null)
+    setFixing(false)
+    setHint('')
     setError('')
     setScanning(false)
   }
@@ -87,6 +118,26 @@ export default function PhotoScanner({ onAdd, mealType, autoOpen = false, onClos
     reset()
     onClose?.()
   }
+
+  const fixForm = fixing ? (
+    <form onSubmit={e => { e.preventDefault(); fixName() }} className="mb-4 text-left">
+      <label htmlFor="scan-fix" className="block text-sm font-semibold text-white mb-2">What is it?</label>
+      <div className="flex gap-2">
+        <input id="scan-fix" value={hint} onChange={e => setHint(e.target.value)} maxLength={80} autoFocus
+          placeholder="e.g. milky coffee"
+          className="flex-1 min-w-0 border border-white/10 rounded-full px-4 py-2.5 text-base outline-none focus:border-[#b5f23d] bg-[#0e1e16] text-white placeholder-[#8a9a92]" />
+        <button type="submit" disabled={!hint.trim()}
+          className="px-5 py-2.5 bg-[#b5f23d] text-[#0a1310] rounded-full text-sm font-bold disabled:opacity-50">
+          Update
+        </button>
+      </div>
+    </form>
+  ) : (
+    <button onClick={() => setFixing(true)}
+      className="block mx-auto mb-4 py-2 text-sm font-semibold text-[#b5f23d] underline">
+      Not right? Tell us what it is
+    </button>
+  )
 
   return (
     <>
@@ -135,10 +186,10 @@ export default function PhotoScanner({ onAdd, mealType, autoOpen = false, onClos
                         </svg>
                       </div>
                       <p className="text-sm text-[#8a9a92] leading-relaxed">
-                        Take a photo. We name the dish, then look up calories in the food tables - we do not guess.
+                        Take a photo of your food or drink. We name it and work out the calories. You check it before it is saved.
                       </p>
                       <div className="inline-flex items-center gap-1.5 bg-[#233020] text-[#b5f23d] text-xs font-semibold px-3 py-1.5 rounded-full mt-3">
-                        Knows Nigerian and West African dishes
+                        Food from around the world, African dishes too
                       </div>
                     </div>
 
@@ -182,7 +233,7 @@ export default function PhotoScanner({ onAdd, mealType, autoOpen = false, onClos
                       <div className="w-5 h-5 border-2 border-[#b5f23d] border-t-transparent rounded-full animate-spin" />
                       <span className="font-semibold text-white">Analysing your meal...</span>
                     </div>
-                    <p className="text-sm text-[#5f7269]">Identifying the dish, then looking it up in the food tables</p>
+                    <p className="text-sm text-[#5f7269]">Working out what it is and how much there is</p>
                   </div>
                 )}
 
@@ -236,12 +287,14 @@ export default function PhotoScanner({ onAdd, mealType, autoOpen = false, onClos
                           </div>
                         )}
 
+                        {fixForm}
+
                         <div className="flex gap-3">
                           <button onClick={reset}
                             className="flex-1 py-3 border border-white/10 rounded-full text-sm font-semibold text-[#8a9a92] hover:bg-[#0e1e16]">
                             Retake
                           </button>
-                          {result.estimate || !result.kcal ? (
+                          {result.estimate || result.kcal == null ? (
                             <button onClick={close}
                               className="flex-1 py-3 bg-[#b5f23d] text-[#0a1310] rounded-full text-sm font-bold hover:bg-[#8dc42a]">
                               Search the list instead
@@ -263,6 +316,7 @@ export default function PhotoScanner({ onAdd, mealType, autoOpen = false, onClos
                     ) : (
                       <div className="text-center py-4">
                         <div className="text-[#8a9a92] mb-4">{result.message}</div>
+                        {fixForm}
                         <button onClick={reset}
                           className="px-6 py-2.5 bg-[#b5f23d] text-[#0a1310] rounded-full text-sm font-bold hover:bg-[#8dc42a]">
                           Try another photo

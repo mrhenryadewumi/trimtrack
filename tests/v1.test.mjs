@@ -100,11 +100,42 @@ test("scan uses the real OpenAI URL, a tester-sized cap, and only counts working
   assert.ok(failIdx > 0 && countIdx > failIdx, "a failed scan must not burn a credit");
 });
 
-test("calories come from tables, not from a guessed number", () => {
-  const src = read("lib/nutrition-lookup.ts");
-  assert.match(src, /estimate:\s*true/);
-  assert.match(src, /will not invent calories/i);
-  assert.match(src, /matchLocalFood/);
+async function loadTs(rel) {
+  const { default: ts } = await import("typescript");
+  const js = ts.transpileModule(read(rel), { compilerOptions: { module: "ESNext", target: "ES2022" } }).outputText;
+  return import("data:text/javascript;base64," + Buffer.from(js).toString("base64"));
+}
+
+test("a scanned name only matches the same food in the list", async () => {
+  const { FOODS } = await loadTs("lib/foods.ts");
+  const { matchFood } = await loadTs("lib/foodMatch.ts");
+  const m = (n) => matchFood(n, FOODS)?.name ?? null;
+  assert.equal(m("Coffee with milk"), "Coffee with Milk (1 mug)");
+  assert.equal(m("Black coffee"), "Black Coffee (1 mug)");
+  assert.equal(m("Water"), "Water (1 glass)");
+  assert.equal(m("Akamu"), "Pap / Ogi (1 bowl)");
+  assert.equal(m("Puff Puff (3 pieces)"), "Puff Puff (3 pieces)");
+  assert.equal(m("moin moin"), "Moi Moi (1 piece)");
+  assert.equal(new Set(FOODS.map((f) => f.id)).size, FOODS.length, "two foods share an id");
+  assert.equal(new Set(FOODS.map((f) => f.name.toLowerCase())).size, FOODS.length, "a food is listed twice");
+  assert.ok(FOODS.length > 200, "the list should cover food from many places");
+  for (const f of FOODS) {
+    const sum = 4 * f.protein + 4 * f.carbs + 9 * f.fat;
+    if (!/Beer|Wine/.test(f.name)) assert.ok(Math.abs(sum - f.kcal) <= Math.max(25, f.kcal * 0.25), `${f.name}: ${f.kcal} kcal but macros give ${sum}`);
+  }
+  for (const n of ["Fish and chips", "Sushi rolls", "Tacos", "Chicken tikka masala", "Lasagne", "Jollof rice"]) assert.ok(m(n), `${n} is missing`);
+  // These used to turn into something else.
+  for (const n of ["Iced coffee", "Chicken salad", "Rice", "Chicken", "Cheese sandwich", "xyzzy", ""]) assert.equal(m(n), null, n);
+});
+
+test("the scanner assumes no cuisine, and an estimate is labelled as one", () => {
+  const scan = read("app/api/scan/route.ts");
+  assert.doesNotMatch(scan, /specialising in Nigerian|FOODS\.slice/);
+  assert.match(scan, /Do not assume any cuisine/);
+  assert.match(read("lib/nutrition-lookup.ts"), /ai_estimate: true/);
+  for (const rel of ["app/layout.tsx", "public/manifest.json", "app/page.tsx", "components/PhotoScanner.tsx", "components/FoodSearch.tsx", "components/ShareSheet.tsx", "app/api/coach/route.ts"]) {
+    assert.doesNotMatch(read(rel), /Nigerian/, `${rel} still says Nigerian`);
+  }
 });
 
 test("West African dishes testers will photograph are in the catalog with calories", () => {
@@ -125,38 +156,6 @@ test("West African dishes testers will photograph are in the catalog with calori
   }
   const withCalories = foods.filter((f) => f.kcal > 0);
   assert.ok(withCalories.length >= 40, "catalog should have real dishes with calories");
-
-  function norm(s) {
-    return s
-      .toLowerCase()
-      .replace(/\(.*?\)/g, " ")
-      .replace(/[^a-z0-9]+/g, " ")
-      .trim();
-  }
-  function match(name) {
-    const n = norm(name);
-    let best = null;
-    let bestLen = 0;
-    for (const f of foods) {
-      const nm = norm(f.name);
-      if (!nm) continue;
-      const exact = n === nm;
-      const contains = nm.length >= 4 && (n.includes(nm) || nm.includes(n));
-      if ((exact || contains) && nm.length > bestLen) {
-        best = f;
-        bestLen = nm.length;
-      }
-    }
-    return best;
-  }
-
-  assert.match(match("akara").name, /akara/i);
-  assert.match(match("puff puff").name, /puff puff/i);
-  assert.notEqual(match("akara").name, match("puff puff").name);
-  assert.match(match("egusi").name, /egusi/i);
-  assert.match(match("jollof rice").name, /jollof/i);
-  assert.match(match("suya").name, /suya/i);
-  assert.equal(match("definitely not a real dish xyzzy"), null);
 });
 
 test("required files for a v1 tester session exist", () => {

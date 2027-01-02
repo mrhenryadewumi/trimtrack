@@ -6,7 +6,7 @@ import { calcDailyGoal, calcWeeksToGoal } from "@/lib/calculations"
 import { bodyProblem, minGoalWeight } from "@/lib/calorieSafety"
 import type { UserProfile, Gender, Activity, DrinkHabit } from "@/types"
 
-const COUNTRIES = ["Nigeria","UK","USA","Canada","Ghana","South Africa","Australia","Germany","Other"]
+const COUNTRIES = ["UK","USA","Canada","Australia","Germany","Nigeria","Ghana","South Africa","Other"]
 const GENDERS: { value: Gender; label: string }[] = [
   { value: "female", label: "Female" },
   { value: "male", label: "Male" },

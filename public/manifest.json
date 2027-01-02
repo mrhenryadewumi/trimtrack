@@ -2,7 +2,7 @@
   "id": "/",
   "name": "TrimTrack",
   "short_name": "TrimTrack",
-  "description": "AI calorie tracking built for African food culture.",
+  "description": "AI calorie tracking for food from around the world, African dishes included.",
   "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",

@@ -6,7 +6,7 @@ import { localDate } from "@/lib/localDate";
 const STARTERS = [
   "What should I eat for dinner?",
   "How am I doing today?",
-  "Swap ideas for fried plantain?",
+  "What is a lighter swap for chips?",
   "Why am I not losing weight?",
 ];
 

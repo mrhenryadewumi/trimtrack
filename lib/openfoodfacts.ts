@@ -1,5 +1,5 @@
 // OpenFoodFacts API integration
-// Free, no API key needed, 3M+ foods including Nigerian brands
+// Free, no API key needed, 3M+ packaged foods
 
 export interface FoodResult {
   id: string
