@@ -5,8 +5,8 @@ import LaunchBanner from '@/components/LaunchBanner'
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.trimtrack.fit'),
   title: 'TrimTrack - The calorie tracker that understands your food',
-  description: 'AI-powered calorie tracking built for Nigerian and African food. Scan your meal, get instant calories, and lose weight eating food you love. Completely free.',
-  keywords: ['calorie tracker', 'African food', 'Nigerian food', 'weight loss app', 'AI food scanner', 'jollof rice calories', 'egusi calories', 'Nigerian diet'],
+  description: 'AI calorie tracking for food from around the world, African dishes included. Scan your meal, get instant calories, and lose weight eating food you love. Completely free.',
+  keywords: ['calorie tracker', 'AI food scanner', 'food diary', 'weight loss app', 'photo calorie counter', 'African food calories', 'jollof rice calories'],
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'TrimTrack - The calorie tracker that understands your food',
-    description: 'AI-powered calorie tracking built for Nigerian and African food. Completely free. No credit card.',
+    description: 'AI calorie tracking for food from around the world, African dishes included. Completely free. No credit card.',
     type: 'website',
     url: 'https://www.trimtrack.fit',
     siteName: 'TrimTrack',
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'TrimTrack - The calorie tracker that understands your food',
-    description: 'AI-powered calorie tracking built for Nigerian and African food. Completely free.',
+    description: 'AI calorie tracking for food from around the world, African dishes included. Completely free.',
     images: ['/og.png'],
   },
   robots: {

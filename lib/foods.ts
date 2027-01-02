@@ -109,6 +109,16 @@ export const FOODS: FoodItem[] = [
   { id: 156, name: 'Milk (1 cup full cream)',        category: 'drink',  kcal: 149, protein: 8,  carbs: 12, fat: 8  },
   { id: 157, name: 'Soy Milk (1 cup)',               category: 'drink',  kcal: 105, protein: 6,  carbs: 12, fat: 4  },
   { id: 158, name: 'Orange Juice (1 glass)',         category: 'drink',  kcal: 112, protein: 2,  carbs: 26, fat: 0  },
+  { id: 300, name: 'Black Coffee (1 mug)',           category: 'drink',  kcal: 2,   protein: 0,  carbs: 0,  fat: 0  },
+  { id: 301, name: 'Coffee with Milk (1 mug)',       category: 'drink',  kcal: 25,  protein: 2,  carbs: 2,  fat: 1  },
+  { id: 302, name: 'Coffee with Milk and Sugar (1 mug)', category: 'drink', kcal: 57, protein: 2, carbs: 10, fat: 1 },
+  { id: 303, name: 'Black Tea (1 mug)',              category: 'drink',  kcal: 2,   protein: 0,  carbs: 0,  fat: 0  },
+  { id: 304, name: 'Tea with Milk (1 mug)',          category: 'drink',  kcal: 25,  protein: 2,  carbs: 2,  fat: 1  },
+  { id: 305, name: 'Tea with Milk and Sugar (1 mug)', category: 'drink', kcal: 57,  protein: 2,  carbs: 10, fat: 1  },
+  { id: 306, name: 'Green Tea (1 mug)',              category: 'drink',  kcal: 2,   protein: 0,  carbs: 0,  fat: 0  },
+  { id: 307, name: 'Latte (1 regular)',              category: 'drink',  kcal: 150, protein: 10, carbs: 15, fat: 6  },
+  { id: 308, name: 'Cappuccino (1 regular)',         category: 'drink',  kcal: 100, protein: 7,  carbs: 10, fat: 4  },
+  { id: 309, name: 'Hot Chocolate (1 mug)',          category: 'drink',  kcal: 190, protein: 8,  carbs: 27, fat: 6  },
   { id: 159, name: 'Water (1 glass)',                category: 'drink',  kcal: 0,   protein: 0,  carbs: 0,  fat: 0  },
 
   // GHANAIAN FOODS

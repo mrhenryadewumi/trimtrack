@@ -20,9 +20,10 @@ export default function SupportPage() {
 
       <H2>Things people ask</H2>
       <P>
-        <Strong>A calorie count looks wrong.</Strong> Tap the number and change
-        it. The scan estimates from a photo, so it&apos;s an estimate — your
-        correction is what gets saved.
+        <Strong>A calorie count looks wrong.</Strong> A scan works from a
+        photo, so check it before you save. If the food is wrong, tap &quot;Not
+        right? Tell us what it is&quot; and type the name. You can also pick it
+        from the food list instead.
       </P>
       <P>
         <Strong>A food is missing.</Strong> Email us the dish and we&apos;ll add

@@ -117,7 +117,7 @@ export default function FoodSearch({ activeMeal, onAdd }: FoodSearchProps) {
         <div className="flex-1 relative">
           <input
             className="w-full border border-white/10 rounded-full px-4 py-2.5 text-sm outline-none focus:border-[#b5f23d] bg-[#0e1e16] text-white placeholder-[#5f7269] pr-10"
-            placeholder="Search 3M+ foods or Nigerian dishes..."
+            placeholder="Search 3M+ foods..."
             value={query}
             onChange={e => setQuery(e.target.value)}
           />
@@ -145,7 +145,7 @@ export default function FoodSearch({ activeMeal, onAdd }: FoodSearchProps) {
       {query.length >= 2 && !loading && (
         <div className="text-xs text-[#5f7269] mb-2 px-1">
           {results.filter(r => r.source === 'local').length > 0 && (
-            <span className="text-[#b5f23d] font-semibold">Nigerian foods · </span>
+            <span className="text-[#b5f23d] font-semibold">TrimTrack list · </span>
           )}
           <span>Global database</span>
         </div>

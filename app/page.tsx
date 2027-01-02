@@ -147,7 +147,7 @@ function PhoneMock() {
         TODAY&apos;S MEALS
       </div>
       {[
-        { name: "Akara & pap", slot: "Breakfast", kcal: "385" },
+        { name: "Eggs on toast", slot: "Breakfast", kcal: "385" },
         { name: "Egusi & two wraps", slot: "Lunch", kcal: "640" },
       ].map((m) => (
         <div
@@ -190,12 +190,12 @@ function LogoMark() {
 }
 
 const STEPS = [
-  { n: "01", title: "Point the camera", body: "One photo of the plate. It reads the dish, not a barcode, so it works on food that never came in a packet." },
-  { n: "02", title: "Check before you save", body: "You see the dish, the calories and how sure we are before anything is saved. Not right? Retake it, or pick the dish from the list." },
+  { n: "01", title: "Point the camera", body: "One photo of your food or drink. It reads the meal, not a barcode, so it works on food that never came in a packet." },
+  { n: "02", title: "Check before you save", body: "You see the dish, the calories and how sure we are before anything is saved. Not right? Tell it what the food is, or pick it from the list." },
   { n: "03", title: "See what is left", body: "The ring shows the calories still available today, and the macro bars show where they should come from." },
 ];
 
-const FOODS = ["Jollof rice", "Egusi", "Akara", "Pounded yam", "Suya", "Moin moin", "Pepper soup"];
+const FOODS = ["Porridge", "Pizza", "Curry", "Salad", "Coffee", "Jollof rice", "Egusi", "Suya"];
 
 // Real rows from lib/foods.ts. A test checks that they still match.
 const SEARCH_RESULTS = [
@@ -274,8 +274,8 @@ export default function Home() {
             </h1>
 
             <p style={{ fontSize: 17, color: C.body, margin: "0 0 28px" }}>
-              TrimTrack knows jollof, egusi, akara, pounded yam and suya - the way they are actually
-              cooked and actually served. Photograph the plate and it reads the dish, not a barcode.
+              TrimTrack works with the food you really eat, from porridge and pizza to curry, jollof and
+              egusi. Photograph it, check the calories, and save it to your day.
             </p>
 
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
@@ -343,9 +343,9 @@ export default function Home() {
           <div>
             <h2 style={{ fontSize: 34, color: C.ink, marginBottom: 14 }}>It knows what you actually eat</h2>
             <p style={{ fontSize: 17, color: C.body, margin: "0 0 24px" }}>
-              Most databases were built from American supermarket shelves, so a plate of egusi and
-              pounded yam comes back as &quot;stew&quot; and a guess. Ours starts from the dishes
-              themselves - portions as they are served at home, not as a lab weighs them.
+              Home cooking, takeaways, snacks and drinks, from around the world. It can identify African
+              dishes as well, which many trackers leave out. If it gets one wrong, tell it what the
+              food is and it works out the calories again.
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 9 }}>
               {FOODS.map((f) => (

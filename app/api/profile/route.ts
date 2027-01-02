@@ -51,7 +51,7 @@ export async function GET(req: NextRequest) {
       height: profile?.height || 170,
       age: profile?.age || 28,
       gender: profile?.gender || "female",
-      country: profile?.country || "Nigeria",
+      country: profile?.country || "",
       activity: profile?.activity || "light",
       drink: profile?.drink || "no",
       avoidFoods: profile?.avoid_foods || [],

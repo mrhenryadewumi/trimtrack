@@ -113,11 +113,10 @@ export default function PrivacyPage() {
           cannot. They do not train on this data.
         </LI>
         <LI>
-          <Strong>Open Food Facts</Strong> and{" "}
-          <Strong>USDA FoodData Central</Strong> — public food databases. They
-          receive the food names or barcodes we look up, not your account
-          details. Some searches go straight from your device to Open Food
-          Facts, so they can see your IP address.
+          <Strong>Open Food Facts</Strong> — a public food database. It
+          receives the food names or barcodes you search for, not your account
+          details. Searches go straight from your device to Open Food
+          Facts, so it can see your IP address.
         </LI>
         <LI>
           <Strong>Resend</Strong> — sends confirmation and reminder emails.

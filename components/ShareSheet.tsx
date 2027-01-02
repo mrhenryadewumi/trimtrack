@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { renderShareCard, shareText, SHARE_URL, type ShareCard } from "@/lib/shareCard";
 
-const INVITE = "I'm using TrimTrack to track my food. It knows Nigerian and African dishes, and it's completely free:";
+const INVITE = "I'm using TrimTrack to track my food. You take a photo of your meal and it works out the calories. It's completely free:";
 
 async function copyLink(): Promise<boolean> {
   try {

@@ -138,7 +138,7 @@ export default function SignupPage() {
         </p>
 
         <div style={{ borderTop: `1px solid ${C.line}`, paddingTop: 16 }}>
-          {["Photograph the plate", "Calories from food tables, not guesses", "West African dishes in the list", "No credit card"].map((f) => (
+          {["Photograph your food or drink", "Check it before it is saved", "Food from around the world, African dishes too", "No credit card"].map((f) => (
             <div key={f} style={{ fontSize: 13, color: C.body, padding: "3px 0", display: "flex", alignItems: "center", gap: 8 }}>
               <span style={{ color: C.acc, fontWeight: 700 }}>+</span> {f}
             </div>
