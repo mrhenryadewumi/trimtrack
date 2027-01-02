@@ -17,6 +17,19 @@ const ALIASES: Record<string, string> = {
   "white coffee": "coffee with milk",
   "milky coffee": "coffee with milk",
   coke: "coca cola",
+  sushi: "sushi rolls",
+  lasagna: "lasagne",
+  "mac and cheese": "macaroni cheese",
+  "baked potato": "jacket potato",
+  donut: "doughnut",
+  taco: "tacos",
+  oatmeal: "porridge",
+  "potato chips": "crisps",
+  "pita bread": "pitta bread",
+  "chili con carne": "chilli con carne",
+  "shepherd s pie": "shepherds pie",
+  naan: "naan bread",
+  smoothie: "fruit smoothie",
 };
 
 export function norm(s: string) {

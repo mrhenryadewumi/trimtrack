@@ -148,7 +148,7 @@ function PhoneMock() {
       </div>
       {[
         { name: "Eggs on toast", slot: "Breakfast", kcal: "385" },
-        { name: "Egusi & two wraps", slot: "Lunch", kcal: "640" },
+        { name: "Chicken curry & rice", slot: "Lunch", kcal: "640" },
       ].map((m) => (
         <div
           key={m.name}
@@ -195,21 +195,21 @@ const STEPS = [
   { n: "03", title: "See what is left", body: "The ring shows the calories still available today, and the macro bars show where they should come from." },
 ];
 
-const FOODS = ["Porridge", "Pizza", "Curry", "Salad", "Coffee", "Jollof rice", "Egusi", "Suya"];
+const FOODS = ["Porridge", "Pizza", "Curry", "Sushi", "Salad", "Tacos", "Coffee", "Jollof rice"];
 
 // Real rows from lib/foods.ts. A test checks that they still match.
 const SEARCH_RESULTS = [
-  { name: "Boiled Plantain (1 finger)", kcal: 122 },
-  { name: "Roasted Plantain / Boli", kcal: 109 },
-  { name: "Fried Plantain (5 slices)", kcal: 220 },
-  { name: "Plantain Chips (1 small bag)", kcal: 160 },
+  { name: "Chicken Curry (1 bowl)", kcal: 350 },
+  { name: "Chicken Wrap (1 wrap)", kcal: 420 },
+  { name: "Chicken Soup (1 bowl)", kcal: 150 },
+  { name: "Chicken Biryani (1 plate)", kcal: 520 },
 ];
 
 const CHAT = [
   { from: "user", text: "What can I have for dinner?" },
-  { from: "coach", text: "You have 255 kcal left today. A bowl of pepper soup is about 180, so that fits." },
-  { from: "user", text: "Can I add plantain?" },
-  { from: "coach", text: "Half a finger, boiled, is about 60. That still keeps you inside your goal." },
+  { from: "coach", text: "You have 255 kcal left today. A bowl of chicken soup is about 150, so that fits." },
+  { from: "user", text: "Can I add a slice of toast?" },
+  { from: "coach", text: "One slice of wholemeal is about 75. That still keeps you inside your goal." },
 ];
 
 export default function Home() {
@@ -274,8 +274,8 @@ export default function Home() {
             </h1>
 
             <p style={{ fontSize: 17, color: C.body, margin: "0 0 28px" }}>
-              TrimTrack works with the food you really eat, from porridge and pizza to curry, jollof and
-              egusi. Photograph it, check the calories, and save it to your day.
+              TrimTrack works with the food you really eat, from porridge and pizza to curry, sushi
+              and jollof rice. Photograph it, check the calories, and save it to your day.
             </p>
 
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
@@ -344,7 +344,7 @@ export default function Home() {
             <h2 style={{ fontSize: 34, color: C.ink, marginBottom: 14 }}>It knows what you actually eat</h2>
             <p style={{ fontSize: 17, color: C.body, margin: "0 0 24px" }}>
               Home cooking, takeaways, snacks and drinks, from around the world. It can identify African
-              dishes as well, which many trackers leave out. If it gets one wrong, tell it what the
+              dishes as well. If it gets one wrong, tell it what the
               food is and it works out the calories again.
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 9 }}>
@@ -393,7 +393,7 @@ export default function Home() {
                 marginBottom: 12,
               }}
             >
-              plantain<span style={{ color: C.acc }}>|</span>
+              chicken<span style={{ color: C.acc }}>|</span>
             </div>
             {SEARCH_RESULTS.map((r) => (
               <div

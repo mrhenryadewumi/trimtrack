@@ -116,8 +116,16 @@ test("a scanned name only matches the same food in the list", async () => {
   assert.equal(m("Akamu"), "Pap / Ogi (1 bowl)");
   assert.equal(m("Puff Puff (3 pieces)"), "Puff Puff (3 pieces)");
   assert.equal(m("moin moin"), "Moi Moi (1 piece)");
+  assert.equal(new Set(FOODS.map((f) => f.id)).size, FOODS.length, "two foods share an id");
+  assert.equal(new Set(FOODS.map((f) => f.name.toLowerCase())).size, FOODS.length, "a food is listed twice");
+  assert.ok(FOODS.length > 200, "the list should cover food from many places");
+  for (const f of FOODS) {
+    const sum = 4 * f.protein + 4 * f.carbs + 9 * f.fat;
+    if (!/Beer|Wine/.test(f.name)) assert.ok(Math.abs(sum - f.kcal) <= Math.max(25, f.kcal * 0.25), `${f.name}: ${f.kcal} kcal but macros give ${sum}`);
+  }
+  for (const n of ["Fish and chips", "Sushi rolls", "Tacos", "Chicken tikka masala", "Lasagne", "Jollof rice"]) assert.ok(m(n), `${n} is missing`);
   // These used to turn into something else.
-  for (const n of ["Iced coffee", "Chicken salad", "Rice", "Milkshake", "Fish and chips", "xyzzy", ""]) assert.equal(m(n), null, n);
+  for (const n of ["Iced coffee", "Chicken salad", "Rice", "Chicken", "Cheese sandwich", "xyzzy", ""]) assert.equal(m(n), null, n);
 });
 
 test("the scanner assumes no cuisine, and an estimate is labelled as one", () => {

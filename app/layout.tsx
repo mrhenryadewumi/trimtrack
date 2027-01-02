@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://www.trimtrack.fit'),
   title: 'TrimTrack - The calorie tracker that understands your food',
   description: 'AI calorie tracking for food from around the world, African dishes included. Scan your meal, get instant calories, and lose weight eating food you love. Completely free.',
-  keywords: ['calorie tracker', 'AI food scanner', 'food diary', 'weight loss app', 'photo calorie counter', 'African food calories', 'jollof rice calories'],
+  keywords: ['calorie tracker', 'AI food scanner', 'food diary', 'weight loss app', 'photo calorie counter', 'calories in a photo', 'African food calories'],
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,

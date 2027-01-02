@@ -61,12 +61,15 @@ If there is no food or drink, or you cannot tell:
   "message": "Could not identify food in this image"
 }
 
-You also know African dishes well. These are easy to mix up, so use this only if the photo shows one:
-- Akara: craggy deep-fried bean fritters. Puff puff: smooth round dough balls.
-- Egusi: thick melon-seed soup with greens, usually beside a swallow such as pounded yam, eba or fufu.
-- Moi moi: smooth steamed bean pudding, sometimes with egg inside.
-- Jollof: orange-red rice. Suya: spiced grilled meat, often on skewers with onion.
-- Pap / Ogi: a thick, smooth, opaque cream or off-white porridge eaten with a spoon from a bowl.
+Foods that are easy to mix up:
+- Coffee, tea, hot chocolate and gravy: use the container, the froth and the colour.
+- Curry, stew, chilli and soup: use the thickness, the pieces in it and what it is served with.
+- Lasagne, moussaka and shepherd's pie: use the top layer and whether there are pasta sheets.
+- Dumplings, ravioli and samosas: use the wrapper and how it was cooked.
+- Porridge, yoghurt, rice pudding and pap / ogi: use the texture. Pap is thick, smooth and cream or off-white.
+- Fried rice, jollof rice, biryani and paella: use the colour and what is mixed in.
+- Falafel, meatballs and akara: akara is craggy and made from beans.
+- Creamed spinach, curry and egusi: egusi has crumbly ground melon seed.
 
 Food list: ${FOOD_LIST}`;
 
